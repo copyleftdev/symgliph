@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:symgliph:schema:conformance-vector-v1",
+  "title": "Symgliph Conformance Vector v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "name", "profiles", "input", "expected"],
+  "properties": {
+    "schema": { "const": "symgliph.conformance/vector-v1" },
+    "name": { "type": "string", "minLength": 1 },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "symgliph.manifest/v4",
+          "symgliph.semantics/v3",
+          "symgliph.glyph/svg-v1",
+          "symgliph.context/v1"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["corpus", "policy", "context_request"],
+      "properties": {
+        "corpus": { "type": "string", "minLength": 1 },
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["include_hidden", "respect_ignore_files", "follow_symbolic_links"],
+          "properties": {
+            "include_hidden": { "type": "boolean" },
+            "respect_ignore_files": { "type": "boolean" },
+            "follow_symbolic_links": { "type": "boolean" }
+          }
+        },
+        "context_request": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["query", "max_tokens", "max_nodes"],
+          "properties": {
+            "query": { "type": "string", "minLength": 1 },
+            "max_tokens": { "type": "integer", "minimum": 1 },
+            "max_nodes": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "corpus_root",
+        "semantic_root",
+        "manifest_json_blake3",
+        "manifest_binary_blake3",
+        "glyph_svg_blake3",
+        "context_prompt_blake3",
+        "prompt_tokens",
+        "evidence_node_ids",
+        "evidence_excerpt_digests"
+      ],
+      "properties": {
+        "corpus_root": { "$ref": "#/$defs/digest" },
+        "semantic_root": { "$ref": "#/$defs/digest" },
+        "manifest_json_blake3": { "$ref": "#/$defs/digest" },
+        "manifest_binary_blake3": { "$ref": "#/$defs/digest" },
+        "glyph_svg_blake3": { "$ref": "#/$defs/digest" },
+        "context_prompt_blake3": { "$ref": "#/$defs/digest" },
+        "prompt_tokens": { "type": "integer", "minimum": 1 },
+        "evidence_node_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/digest" }
+        },
+        "evidence_excerpt_digests": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/digest" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:symgliph:schema:manifest-v4",
+  "title": "Symgliph Manifest v4",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "root", "policy", "summary", "semantics", "files"],
+  "properties": {
+    "schema": { "const": "symgliph.manifest/v4" },
+    "root": { "$ref": "#/$defs/digest" },
+    "policy": { "$ref": "#/$defs/policy" },
+    "summary": { "$ref": "#/$defs/corpusSummary" },
+    "semantics": { "$ref": "#/$defs/semanticGraph" },
+    "files": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/fileRecord" }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "uint": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "portablePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+    },
+    "stringCounts": {
+      "type": "object",
+      "propertyNames": { "minLength": 1 },
+      "additionalProperties": { "$ref": "#/$defs/uint" }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["include_hidden", "respect_ignore_files", "follow_symbolic_links"],
+      "properties": {
+        "include_hidden": { "type": "boolean" },
+        "respect_ignore_files": { "type": "boolean" },
+        "follow_symbolic_links": { "type": "boolean" }
+      }
+    },
+    "fileRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "digest", "bytes", "lines", "format", "depth"],
+      "properties": {
+        "path": { "$ref": "#/$defs/portablePath" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "bytes": { "$ref": "#/$defs/uint" },
+        "lines": { "$ref": "#/$defs/uint" },
+        "format": { "type": "string" },
+        "depth": { "$ref": "#/$defs/uint" }
+      }
+    },
+    "corpusSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "files",
+        "bytes",
+        "lines",
+        "binary_files",
+        "largest_file_bytes",
+        "max_depth",
+        "top_level_entries",
+        "formats"
+      ],
+      "properties": {
+        "files": { "$ref": "#/$defs/uint" },
+        "bytes": { "$ref": "#/$defs/uint" },
+        "lines": { "$ref": "#/$defs/uint" },
+        "binary_files": { "$ref": "#/$defs/uint" },
+        "largest_file_bytes": { "$ref": "#/$defs/uint" },
+        "max_depth": { "$ref": "#/$defs/uint" },
+        "top_level_entries": { "$ref": "#/$defs/uint" },
+        "formats": { "$ref": "#/$defs/stringCounts" }
+      }
+    },
+    "analyzer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "crate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "package", "root", "dependencies"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "package": { "type": "string", "minLength": 1 },
+        "root": { "type": "string" },
+        "dependencies": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "cargoContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["crates"],
+      "properties": {
+        "crates": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/crate" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "byteSpan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end", "start_line", "end_line"],
+      "properties": {
+        "start": { "$ref": "#/$defs/uint" },
+        "end": { "$ref": "#/$defs/uint" },
+        "start_line": { "type": "integer", "minimum": 1 },
+        "end_line": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "semanticNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "analyzer",
+        "path",
+        "crate_name",
+        "kind",
+        "name",
+        "qualified_name",
+        "signature",
+        "span"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/digest" },
+        "analyzer": { "type": "string", "minLength": 1 },
+        "path": { "$ref": "#/$defs/portablePath" },
+        "crate_name": { "type": ["string", "null"] },
+        "kind": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "qualified_name": { "type": "string", "minLength": 1 },
+        "signature": { "type": "string" },
+        "span": { "$ref": "#/$defs/byteSpan" }
+      }
+    },
+    "semanticEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "kind"],
+      "properties": {
+        "from": { "$ref": "#/$defs/digest" },
+        "to": { "$ref": "#/$defs/digest" },
+        "kind": { "type": "string", "minLength": 1 }
+      }
+    },
+    "semanticReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "analyzer",
+        "path",
+        "crate_name",
+        "from",
+        "kind",
+        "target",
+        "binding",
+        "span",
+        "resolved_to",
+        "external_crate"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/digest" },
+        "analyzer": { "type": "string", "minLength": 1 },
+        "path": { "$ref": "#/$defs/portablePath" },
+        "crate_name": { "type": ["string", "null"] },
+        "from": {
+          "anyOf": [
+            { "$ref": "#/$defs/digest" },
+            { "type": "null" }
+          ]
+        },
+        "kind": { "type": "string", "minLength": 1 },
+        "target": { "type": "string", "minLength": 1 },
+        "binding": { "type": ["string", "null"] },
+        "span": { "$ref": "#/$defs/byteSpan" },
+        "resolved_to": {
+          "anyOf": [
+            { "$ref": "#/$defs/digest" },
+            { "type": "null" }
+          ]
+        },
+        "external_crate": { "type": ["string", "null"] }
+      },
+      "not": {
+        "properties": {
+          "resolved_to": { "type": "string" },
+          "external_crate": { "type": "string" }
+        },
+        "required": ["resolved_to", "external_crate"]
+      }
+    },
+    "semanticSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodes",
+        "edges",
+        "references",
+        "resolved_references",
+        "unresolved_references",
+        "external_references",
+        "kinds"
+      ],
+      "properties": {
+        "nodes": { "$ref": "#/$defs/uint" },
+        "edges": { "$ref": "#/$defs/uint" },
+        "references": { "$ref": "#/$defs/uint" },
+        "resolved_references": { "$ref": "#/$defs/uint" },
+        "unresolved_references": { "$ref": "#/$defs/uint" },
+        "external_references": { "$ref": "#/$defs/uint" },
+        "kinds": { "$ref": "#/$defs/stringCounts" }
+      }
+    },
+    "semanticGraph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "root",
+        "analyzers",
+        "cargo",
+        "summary",
+        "nodes",
+        "edges",
+        "references"
+      ],
+      "properties": {
+        "schema": { "const": "symgliph.semantics/v3" },
+        "root": { "$ref": "#/$defs/digest" },
+        "analyzers": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/analyzer" },
+          "uniqueItems": true
+        },
+        "cargo": { "$ref": "#/$defs/cargoContext" },
+        "summary": { "$ref": "#/$defs/semanticSummary" },
+        "nodes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/semanticNode" },
+          "uniqueItems": true
+        },
+        "edges": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/semanticEdge" },
+          "uniqueItems": true
+        },
+        "references": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/semanticReference" },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

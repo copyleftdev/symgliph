@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f7f3e9">
+    <meta
+      name="description"
+      content="Symgliph compiles a corpus into a verified semantic address space, a deterministic visual glyph, and token-budgeted AI context."
+    >
+    <meta property="og:title" content="Symgliph — Compress the attention. Keep the truth.">
+    <meta
+      property="og:description"
+      content="Read the SCGP-0.1 draft protocol and inspect its Rust reference implementation."
+    >
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://symgliph.org/">
+    <meta name="twitter:card" content="summary">
+    <title>Symgliph — Verified context, compiled</title>
+    <link rel="canonical" href="https://symgliph.org/">
+    <link rel="icon" href="./glyph-mark.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:ital,wght@0,400..700;1,400..700&family=Public+Sans:ital,wght@0,300..800;1,300..800&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to the protocol</a>
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+
+    <header class="site-header" data-reveal>
+      <a class="wordmark" href="#top" aria-label="Symgliph home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 2 27 8.5v15L16 30 5 23.5v-15Z" />
+          <path d="M16 7v18M9 11l14 10M23 11 9 21" />
+        </svg>
+        <span>symgliph</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="#mechanism">Mechanism</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#protocol">Protocol</a>
+      </nav>
+      <a
+        class="header-source"
+        href="https://github.com/copyleftdev/symgliph"
+        target="_blank"
+        rel="noreferrer"
+      >
+        Source
+        <span aria-hidden="true">↗</span>
+      </a>
+    </header>
+
+    <main id="main-content">
+      <section class="hero" id="top">
+        <div class="hero-copy">
+          <p class="eyebrow" data-reveal style="--delay: 80ms">
+            SCGP—0.1 <span>Draft protocol</span>
+          </p>
+          <h1 data-reveal style="--delay: 150ms">
+            Compress the <em>attention.</em><br>Keep the truth.
+          </h1>
+          <p class="hero-lede" data-reveal style="--delay: 230ms">
+            Symgliph compiles a corpus into a verifiable identity, a semantic
+            address space, and the exact context an AI needs—under a hard token
+            budget.
+          </p>
+          <div class="hero-actions" data-reveal style="--delay: 310ms">
+            <a
+              class="button button-primary"
+              href="https://github.com/copyleftdev/symgliph/blob/main/spec/symgliph-context-glyph-v0.1.md"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Read the specification
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a class="button button-quiet" href="#mechanism">
+              See how it compiles
+              <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-object hero-compiler" data-hero-phase="0" data-reveal style="--delay: 260ms">
+          <div class="compiler-head">
+            <span>Context compiler</span>
+            <span class="compiler-stage-number">01 / 03</span>
+          </div>
+          <svg class="compiler-visual" viewBox="0 0 560 320" role="img" aria-labelledby="compiler-title compiler-desc">
+            <title id="compiler-title">Corpus-to-context compilation</title>
+            <desc id="compiler-desc">A three-stage sequence transforms canonical source records into a verified root and then a bounded context packet.</desc>
+            <path class="compiler-guide" d="M128 160H432" />
+            <path class="compiler-progress compiler-progress-one" d="M128 160H280" />
+            <path class="compiler-progress compiler-progress-two" d="M280 160H432" />
+            <g class="compiler-source">
+              <rect x="54" y="83" width="126" height="154" rx="2" />
+              <path d="M78 116h58M78 139h78M78 162h45M78 185h70M78 208h54" />
+              <circle cx="128" cy="160" r="8" />
+            </g>
+            <g class="compiler-root">
+              <circle cx="280" cy="160" r="69" />
+              <circle cx="280" cy="160" r="46" />
+              <path d="M280 91v138M211 160h138M231 111l98 98M329 111l-98 98" />
+              <path class="compiler-root-mark" d="m280 129 28 18v34l-28 17-28-17v-34Z" />
+              <circle cx="280" cy="160" r="8" />
+            </g>
+            <g class="compiler-packet">
+              <rect x="380" y="83" width="126" height="154" rx="2" />
+              <path d="M404 116h55M404 139h78M404 162h62M404 185h46" />
+              <path class="compiler-check" d="m444 205 14 14 28-32" />
+              <circle cx="432" cy="160" r="8" />
+            </g>
+          </svg>
+          <div class="compiler-readout" aria-live="off">
+            <strong class="compiler-phase-title">Corpus indexed</strong>
+            <span class="compiler-phase-copy">Canonical files retain their exact byte identity.</span>
+          </div>
+          <div class="compiler-controls" role="group" aria-label="Compilation stages">
+            <button type="button" data-hero-step="0" aria-pressed="true"><span>01</span> Corpus</button>
+            <button type="button" data-hero-step="1" aria-pressed="false"><span>02</span> Root</button>
+            <button type="button" data-hero-step="2" aria-pressed="false"><span>03</span> Packet</button>
+          </div>
+          <button class="compiler-replay" type="button" data-hero-replay>
+            Replay compilation <span aria-hidden="true">↻</span>
+          </button>
+        </div>
+
+        <div class="hero-proof" data-reveal style="--delay: 390ms">
+          <p><span>Measured pilot</span> Fabric blind discovery · 18 model comparisons</p>
+          <div class="proof-stat">
+            <strong>85.86%</strong>
+            <span>fewer input tokens</span>
+          </div>
+          <div class="proof-stat">
+            <strong>18 / 18</strong>
+            <span>correct selections</span>
+          </div>
+          <a href="#evidence">Read the scope <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+
+      <section class="definition" aria-labelledby="definition-title">
+        <p class="section-index">00 / Definition</p>
+        <h2 id="definition-title">
+          Not a summary.<br>A verified address space.
+        </h2>
+        <div class="definition-body">
+          <p>
+            The glyph carries identity and structure. The manifest preserves the
+            routes back to exact bytes. Retrieval expands only the evidence a
+            question needs, then verifies every source range before it reaches a
+            model.
+          </p>
+          <div class="equation" role="img" aria-label="Context object equals vertices, edges, root, invariants, provenance, and glyph">
+            <span>C</span>
+            <b>=</b>
+            <span>(V, E, ρ, σ, π, Γ)</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="mechanism" id="mechanism" aria-labelledby="mechanism-title">
+        <div class="mechanism-intro">
+          <p class="section-index">01 / Mechanism</p>
+          <h2 id="mechanism-title">Watch context become addressable.</h2>
+          <p>
+            Five deterministic stages turn an arbitrary corpus into evidence an
+            ordinary model can consume. Scroll through the compilation.
+          </p>
+        </div>
+
+        <div class="mechanism-layout">
+          <div class="kinetic-frame" data-stage="0">
+            <div class="frame-head">
+              <span>Compilation frame</span>
+              <span class="frame-stage-number">01 / 05</span>
+            </div>
+            <svg viewBox="0 0 640 640" role="img" aria-labelledby="frame-title frame-desc">
+              <title id="frame-title">Symgliph compilation stages</title>
+              <desc id="frame-desc">Source records become a semantic graph, verified roots, a context packet, and a visual glyph.</desc>
+              <g class="frame-raw">
+                <path d="M88 128h224M88 164h310M88 200h164M88 236h276M88 272h194" />
+                <path d="M352 364h200M286 400h266M384 436h168M318 472h234M404 508h148" />
+              </g>
+              <g class="frame-links">
+                <path d="M146 128 275 236 401 164 498 272 352 364 476 472 286 400 194 272Z" />
+                <path d="M275 236 352 364M401 164 476 472M194 272 286 400" />
+              </g>
+              <g class="frame-nodes">
+                <circle cx="146" cy="128" r="10" />
+                <circle cx="401" cy="164" r="10" />
+                <circle cx="275" cy="236" r="10" />
+                <circle cx="498" cy="272" r="10" />
+                <circle cx="194" cy="272" r="10" />
+                <circle cx="352" cy="364" r="10" />
+                <circle cx="286" cy="400" r="10" />
+                <circle cx="476" cy="472" r="10" />
+              </g>
+              <g class="frame-rings">
+                <circle cx="320" cy="320" r="236" pathLength="100" />
+                <circle cx="320" cy="320" r="176" pathLength="100" />
+                <circle cx="320" cy="320" r="116" pathLength="100" />
+              </g>
+              <g class="frame-packet">
+                <rect x="176" y="188" width="288" height="264" rx="2" />
+                <path d="M208 232h164M208 266h224M208 300h186M208 356h224M208 390h142" />
+                <path class="packet-proof" d="M394 390 414 410 448 366" />
+              </g>
+              <path class="frame-glyph" d="m320 142 118 78 34 127-88 132-144 16-83-117 37-149Z" />
+              <circle class="frame-core" cx="320" cy="320" r="31" />
+            </svg>
+            <div class="frame-foot">
+              <span class="frame-stage-label">Canonical source</span>
+              <span class="frame-status"><i></i> Deterministic</span>
+            </div>
+          </div>
+
+          <div class="story-steps">
+            <article class="story-step is-active" data-stage="0" data-label="Canonical source">
+              <span>01</span>
+              <div>
+                <h3>Canonicalize</h3>
+                <p>Sort portable paths. Record exact byte lengths and BLAKE3 file digests under one declared inclusion policy.</p>
+                <code>symgliph.manifest/v4</code>
+              </div>
+            </article>
+            <article class="story-step" data-stage="1" data-label="Semantic graph">
+              <span>02</span>
+              <div>
+                <h3>Compile meaning</h3>
+                <p>Extract addressable nodes, typed edges, references, source spans, and analyzer versions. Ambiguity remains unresolved.</p>
+                <code>symgliph.semantics/v3</code>
+              </div>
+            </article>
+            <article class="story-step" data-stage="2" data-label="Independent roots">
+              <span>03</span>
+              <div>
+                <h3>Commit identity</h3>
+                <p>Create separate corpus and semantic roots. Source identity stays stable while declared analyzers are free to evolve.</p>
+                <code>ρ = BLAKE3(transcript)</code>
+              </div>
+            </article>
+            <article class="story-step" data-stage="3" data-label="Verified packet">
+              <span>04</span>
+              <div>
+                <h3>Retrieve and verify</h3>
+                <p>Rank relevant nodes, expand graph neighbors, re-hash complete source files, and fit evidence beneath a hard token ceiling.</p>
+                <code>tokens(P) ≤ B</code>
+              </div>
+            </article>
+            <article class="story-step" data-stage="4" data-label="Context glyph">
+              <span>05</span>
+              <div>
+                <h3>Render the glyph</h3>
+                <p>Turn the verified roots and structural metrics into a deterministic SVG—recognizable, inspectable, and never mistaken for the source.</p>
+                <code>symgliph.glyph/svg-v1</code>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="boundary" aria-labelledby="boundary-title">
+        <p class="section-index">02 / Boundary</p>
+        <h2 id="boundary-title">The honest line.</h2>
+        <div class="boundary-grid">
+          <article>
+            <span class="boundary-mark" aria-hidden="true">✓</span>
+            <h3>What it preserves</h3>
+            <ul>
+              <li>Exact corpus identity</li>
+              <li>Derived semantic topology</li>
+              <li>Verified source provenance</li>
+              <li>Routes to materialize evidence</li>
+              <li>A hard model-token ceiling</li>
+            </ul>
+          </article>
+          <article>
+            <span class="boundary-mark boundary-mark-no" aria-hidden="true">×</span>
+            <h3>What it does not claim</h3>
+            <ul>
+              <li>Pixels reconstruct arbitrary source</li>
+              <li>A hash contains the corpus</li>
+              <li>Retrieval is universally correct</li>
+              <li>An LLM judge equals expert review</li>
+              <li>One pilot proves generalization</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="evidence" id="evidence" aria-labelledby="evidence-title">
+        <div class="evidence-heading">
+          <p class="section-index">03 / Evidence</p>
+          <h2 id="evidence-title">One pilot.<br>Every number exposed.</h2>
+          <p>
+            Six unnamed goals, 24 Fabric patterns, three answer models, and 18
+            paired comparisons through OpenRouter. Embedding overhead is included.
+          </p>
+        </div>
+
+        <table class="evidence-ledger">
+          <caption>Fabric blind discovery results</caption>
+          <thead>
+            <tr class="ledger-row ledger-head">
+              <th scope="col">Measure</th>
+              <th scope="col">Full corpus</th>
+              <th scope="col">Symgliph</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="ledger-row">
+              <th scope="row">Native input tokens</th>
+              <td><strong>594,113</strong></td>
+              <td><strong class="result">84,035</strong></td>
+            </tr>
+            <tr class="ledger-row">
+              <th scope="row">Billed credits</th>
+              <td><strong>0.351108</strong></td>
+              <td><strong class="result">0.054952</strong></td>
+            </tr>
+            <tr class="ledger-row">
+              <th scope="row">Mean rubric score</th>
+              <td><strong>9.33 / 10</strong></td>
+              <td><strong class="result">9.72 / 10</strong></td>
+            </tr>
+            <tr class="ledger-row">
+              <th scope="row">Exact selection</th>
+              <td><strong>Reference</strong></td>
+              <td><strong class="result">18 / 18</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <aside class="scope-note">
+          <span>Scope, attached</span>
+          <p>
+            This proves the pipeline on a fixed subset and authored case set. It
+            does not establish general retrieval accuracy over all Fabric patterns
+            or arbitrary goals. Expert double-review remains incomplete.
+          </p>
+          <a
+            href="https://huggingface.co/datasets/codetestcode/semantic-routing-gold"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Inspect the published dataset <span aria-hidden="true">↗</span>
+          </a>
+        </aside>
+      </section>
+
+      <section class="protocol" id="protocol" aria-labelledby="protocol-title">
+        <div class="protocol-heading">
+          <p class="section-index">04 / Conformance</p>
+          <h2 id="protocol-title">Four classes.<br>No vague compatibility.</h2>
+          <p>
+            SCGP separates what an implementation can prove. Glyph and Context
+            are sibling capabilities built on the same verified semantic core.
+          </p>
+        </div>
+        <ol class="class-stack">
+          <li>
+            <span class="class-letter">I</span>
+            <div><strong>Identity</strong><p>Canonical files, corpus root, manifest, verification.</p></div>
+            <code>required</code>
+          </li>
+          <li>
+            <span class="class-letter">S</span>
+            <div><strong>Semantics</strong><p>Versioned analyzers, nodes, edges, references, semantic root.</p></div>
+            <code>extends I</code>
+          </li>
+          <li>
+            <span class="class-letter">G</span>
+            <div><strong>Glyph</strong><p>Deterministic SVG carrying corpus and semantic identity.</p></div>
+            <code>extends S</code>
+          </li>
+          <li>
+            <span class="class-letter">C</span>
+            <div><strong>Context</strong><p>Verified evidence and model-readable prompts under budget.</p></div>
+            <code>extends S</code>
+          </li>
+        </ol>
+      </section>
+
+      <section class="conformance" aria-labelledby="conformance-title">
+        <div>
+          <p class="section-index">05 / Reproduce</p>
+          <h2 id="conformance-title">Do not trust the page.<br>Run the gate.</h2>
+          <p>
+            The checked-in suite validates schemas, byte-exact roots, artifact
+            hashes, context evidence, stale-source rejection, corrupt envelopes,
+            and token-budget failure.
+          </p>
+        </div>
+        <div class="command-block">
+          <div class="command-head">
+            <span>Full SCGP—0.1 conformance</span>
+            <button type="button" class="copy-command" data-copy="spec/validate.sh">
+              <span class="copy-default">Copy command</span>
+              <span class="copy-success" aria-live="polite">Copied</span>
+            </button>
+          </div>
+          <pre><code><span>$</span> spec/validate.sh</code></pre>
+          <div class="command-result"><i aria-hidden="true"></i> SCGP-0.1 full conformance: PASS</div>
+        </div>
+      </section>
+
+      <section class="finale" aria-labelledby="finale-title">
+        <div class="finale-glyph" aria-hidden="true">
+          <svg viewBox="0 0 320 320">
+            <circle cx="160" cy="160" r="136" />
+            <circle cx="160" cy="160" r="102" />
+            <path d="m160 56 74 48 22 80-56 82-90 10-52-73 23-94Z" />
+            <circle cx="160" cy="160" r="24" />
+          </svg>
+        </div>
+        <div class="finale-copy">
+          <p class="section-index">The next object is inspectable</p>
+          <h2 id="finale-title">The idea is open.<br>The rules are written.</h2>
+          <p>
+            Read the normative draft, challenge the invariants, reproduce the
+            vector, or build another conforming implementation.
+          </p>
+          <div class="finale-actions">
+            <a
+              class="button button-inverse"
+              href="https://github.com/copyleftdev/symgliph/blob/main/spec/symgliph-context-glyph-v0.1.md"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open SCGP—0.1 <span aria-hidden="true">↗</span>
+            </a>
+            <a
+              class="button button-outline"
+              href="https://github.com/copyleftdev/symgliph"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Explore the repository <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <a class="wordmark footer-wordmark" href="#top">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 2 27 8.5v15L16 30 5 23.5v-15Z" />
+          <path d="M16 7v18M9 11l14 10M23 11 9 21" />
+        </svg>
+        <span>symgliph</span>
+      </a>
+      <p>Reference implementation by <a href="https://github.com/copyleftdev">copyleftdev</a>.</p>
+      <p>Dual-licensed MIT or Apache-2.0 · SCGP—0.1 draft</p>
+    </footer>
+  </body>
+</html>

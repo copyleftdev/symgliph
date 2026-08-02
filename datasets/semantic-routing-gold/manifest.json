@@ -1,0 +1,13 @@
+{
+  "schema": "symgliph.semantic-routing-gold/v1",
+  "dataset_root": "ecb156cfec7ce8c60eb1fda1819b7f9480be392ca58f1160d800a6493d5afe3f",
+  "collection_tier": "gold",
+  "corpus_records": 24,
+  "query_records": 6,
+  "qrel_records": 6,
+  "evidence_records": 6,
+  "negative_records": 12,
+  "provenance_records": 1,
+  "publish_ready": true,
+  "gold_ready": false
+}

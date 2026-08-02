@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:symgliph:schema:context-v1",
+  "title": "Symgliph Context Packet v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "corpus_root",
+    "semantic_root",
+    "tokenizer",
+    "query",
+    "max_tokens",
+    "prompt_tokens",
+    "truncated",
+    "evidence",
+    "prompt"
+  ],
+  "properties": {
+    "schema": { "const": "symgliph.context/v1" },
+    "corpus_root": { "$ref": "#/$defs/digest" },
+    "semantic_root": { "$ref": "#/$defs/digest" },
+    "tokenizer": { "const": "o200k_base" },
+    "query": { "type": "string", "minLength": 1 },
+    "max_tokens": { "type": "integer", "minimum": 1 },
+    "prompt_tokens": { "type": "integer", "minimum": 1 },
+    "truncated": { "type": "boolean" },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/evidence" },
+      "uniqueItems": true
+    },
+    "prompt": { "type": "string", "minLength": 1 }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "qualified_name",
+        "kind",
+        "path",
+        "start",
+        "end",
+        "file_digest",
+        "excerpt_digest",
+        "score",
+        "reason",
+        "truncated"
+      ],
+      "properties": {
+        "node_id": { "$ref": "#/$defs/digest" },
+        "qualified_name": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1 },
+        "start": { "type": "integer", "minimum": 0 },
+        "end": { "type": "integer", "minimum": 0 },
+        "file_digest": { "$ref": "#/$defs/digest" },
+        "excerpt_digest": { "$ref": "#/$defs/digest" },
+        "score": { "type": "integer", "minimum": 0 },
+        "reason": { "type": "string", "minLength": 1 },
+        "truncated": { "type": "boolean" }
+      }
+    }
+  }
+}

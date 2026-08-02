@@ -1,0 +1,40 @@
+{
+  "schema": "symgliph.conformance/vector-v1",
+  "name": "basic-rust-markdown",
+  "profiles": [
+    "symgliph.manifest/v4",
+    "symgliph.semantics/v3",
+    "symgliph.glyph/svg-v1",
+    "symgliph.context/v1"
+  ],
+  "input": {
+    "corpus": "corpus",
+    "policy": {
+      "include_hidden": false,
+      "respect_ignore_files": true,
+      "follow_symbolic_links": false
+    },
+    "context_request": {
+      "query": "How is a source digest verified before expansion?",
+      "max_tokens": 800,
+      "max_nodes": 4
+    }
+  },
+  "expected": {
+    "corpus_root": "e6be31aa9206bc1a3d97d0cfae010c8106d9681b60ae8b33060bf3a89a4c69ff",
+    "semantic_root": "9074749cd5db2ac3e865c3b71ff07768fcef60a2de8a281069ff58fed2722d6d",
+    "manifest_json_blake3": "7b2c92888d5fa431857fe82ccc808247af443fd4e0807788c4fed29725b59647",
+    "manifest_binary_blake3": "9354b36bf20cb14cd09601807fd892d1da206af7c7e04cd7d250c69012c8576c",
+    "glyph_svg_blake3": "27e42e924b0f0ec5edf705a786c767113b80ef1f3c37c98209ea1e8f3f101fde",
+    "context_prompt_blake3": "b31988af461ca552deac2a614df536479dc05d09ce384d5184a1e2e34e82609f",
+    "prompt_tokens": 425,
+    "evidence_node_ids": [
+      "592d6f8f58b3dea43485a0bfbe0da3f0a5461cbb46cb00e52380aee0fd1bdee4",
+      "f08b060e5fca4c2e851be1873b957ac0adcdfbd95b8cd59e589a98a3c92c0d72"
+    ],
+    "evidence_excerpt_digests": [
+      "6676462f3f73d894e7e1a3525d3f720ecd4251fd88812843370cd9decc7936ac",
+      "03b158e32a81cac01e6620465f1c7f55349dd3311ad90a77e2c6545699f58332"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "schema": "symgliph.semantic-routing-gold/v1",
+  "valid": true,
+  "publish_ready": true,
+  "gold_ready": false,
+  "errors": [],
+  "warnings": [
+    "expert double-review and adjudication are not complete"
+  ]
+}

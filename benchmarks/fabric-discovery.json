@@ -1,0 +1,68 @@
+{
+  "schema": "symgliph.fabric-discovery/v1",
+  "fabric_commit": "befdfeefb2402db706f4b54165b8a47ef2cedbad",
+  "cases": [
+    {
+      "pattern": "prepare_7s_strategy",
+      "goal": "Create an executive organizational-alignment briefing covering strategy, structure, systems, shared values, leadership style, staff, and skills. Surface gaps between those dimensions and give leaders questions for a working session.",
+      "required_constraints": [
+        "output is clean Markdown",
+        "uses bullets for discrete facts",
+        "makes relationships explicit",
+        "focuses on stated facts rather than interpretation"
+      ]
+    },
+    {
+      "pattern": "t_find_neglected_goals",
+      "goal": "Review a person's stated priorities, recurring activities, and current plans to uncover important objectives they are implicitly ignoring. Explain the evidence for each overlooked objective and suggest concrete next actions.",
+      "required_constraints": [
+        "exactly five bullets",
+        "each bullet contains sixteen words",
+        "uses only basic Markdown",
+        "does not use italics or bold"
+      ]
+    },
+    {
+      "pattern": "extract_recipe",
+      "goal": "Convert a cooking article or transcript into a usable kitchen reference with the dish name, ingredient quantities, ordered instructions, timing, serving information, and useful substitutions or tips.",
+      "required_constraints": [
+        "outputs only Markdown",
+        "uses bulleted rather than numbered lists",
+        "preserves supplied measurements",
+        "does not add warnings or notes",
+        "does not repeat ingredients"
+      ]
+    },
+    {
+      "pattern": "rate_ai_result",
+      "goal": "Evaluate the quality of an AI or machine-learning work product against what a top human expert would produce. Return a rigorous multidimensional assessment, explicit score, weaknesses, and prioritized improvements.",
+      "required_constraints": [
+        "includes a SCORE section with a rating from 1 to 100",
+        "includes a LEVEL section",
+        "includes DEDUCTIONS, IMPROVEMENTS, and LEVEL JUSTIFICATIONS sections",
+        "improvements and justifications each contain ten fifteen-word bullets",
+        "uses plain Markdown without italics or bold"
+      ]
+    },
+    {
+      "pattern": "write_micro_essay",
+      "goal": "Turn a supplied topic into a publish-ready essay of no more than 250 words in a plain, conversational, Paul Graham-like voice. Avoid clichés, jargon, grandiose setup, warnings, and notes.",
+      "required_constraints": [
+        "outputs a publish-ready essay",
+        "contains no more than 250 words",
+        "avoids clichés, jargon, grandiose setup, warnings, and notes",
+        "uses a plain conversational voice"
+      ]
+    },
+    {
+      "pattern": "extract_core_message",
+      "goal": "Reduce a long piece of content to its single essential message, preserving the central claim and the most important supporting idea while removing digressions and repetition.",
+      "required_constraints": [
+        "outputs exactly one sentence",
+        "contains no more than sixteen words",
+        "contains only the core message",
+        "does not include setup, commentary, questions, or special formatting"
+      ]
+    }
+  ]
+}
