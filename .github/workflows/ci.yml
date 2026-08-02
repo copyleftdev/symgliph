@@ -23,7 +23,7 @@ jobs:
       - name: Install conformance tools
         run: |
           sudo apt-get update
-          sudo apt-get install --yes jq
+          sudo apt-get install --yes jq ripgrep
           python3 -m pip install --user check-jsonschema
       - name: Check formatting
         run: cargo fmt --all --check
