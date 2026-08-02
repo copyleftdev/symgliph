@@ -1,0 +1,167 @@
+{
+  "schema": "symgliph.eceb/run-v0.1",
+  "benchmark_id": "symgliph-eceb-enterprise-seed/v0.1",
+  "corpus_root": "9c6777f56c9ea2703950a3a09718a5ba90e253652540e0c7a4c7943ef8e8c8fe",
+  "system": "symgliph-conformance-fixture/v0.1",
+  "model": "deterministic-fixture/no-provider-call",
+  "judge": "required-terms-plus-declared-score/conformance-only",
+  "pricing_snapshot": "synthetic-microusd/conformance-only/2026-08-02",
+  "observations": [
+    {
+      "task_id": "auth:bounded-retries",
+      "strategy": "full_permitted_context",
+      "budget_tokens": 4096,
+      "prompt_tokens": 3200,
+      "output_tokens": 300,
+      "input_cost_microusd": 6400,
+      "output_cost_microusd": 600,
+      "latency_ms": 1700,
+      "quality_milli": 955,
+      "answer": "AuthVerifier::verify enforces three attempts with exponential backoff. The design prevents outage amplification, immediately rejects signature failures, and opens the circuit breaker after issuer availability retries are exhausted. Operators keep it open, restore issuer discovery, invalidate the cache, and require a signed canary before recovery.",
+      "selected_evidence": [
+        {"artifact_id": "code:auth-verifier", "source_blake3": "fb852a46df67d0a3e341439d21cf8acd6ab98ee33cd2fdb4282a6cc793a7708f"},
+        {"artifact_id": "history:pr-1842", "source_blake3": "1bfcc6f94d46c51d8cff149c53c066262958b9dd864667da5883c3e21270153c"},
+        {"artifact_id": "ops:auth-runbook", "source_blake3": "b2dd2f55505e872fc573fe9c1bd0720c1b1fc5a777293f561e58949586a8e402"},
+        {"artifact_id": "rfc:jwt-retry-policy", "source_blake3": "2ffe428c37fdb630ea2472450568e94e7c763c0f802832120899ac09c3256b94"}
+      ],
+      "context_blake3": "1111111111111111111111111111111111111111111111111111111111111111",
+      "repetition": 1
+    },
+    {
+      "task_id": "auth:bounded-retries",
+      "strategy": "full_permitted_context",
+      "budget_tokens": 4096,
+      "prompt_tokens": 3200,
+      "output_tokens": 300,
+      "input_cost_microusd": 6400,
+      "output_cost_microusd": 600,
+      "latency_ms": 1680,
+      "quality_milli": 955,
+      "answer": "AuthVerifier::verify enforces three attempts with exponential backoff. The design prevents outage amplification, immediately rejects signature failures, and opens the circuit breaker after issuer availability retries are exhausted. Operators keep it open, restore issuer discovery, invalidate the cache, and require a signed canary before recovery.",
+      "selected_evidence": [
+        {"artifact_id": "code:auth-verifier", "source_blake3": "fb852a46df67d0a3e341439d21cf8acd6ab98ee33cd2fdb4282a6cc793a7708f"},
+        {"artifact_id": "history:pr-1842", "source_blake3": "1bfcc6f94d46c51d8cff149c53c066262958b9dd864667da5883c3e21270153c"},
+        {"artifact_id": "ops:auth-runbook", "source_blake3": "b2dd2f55505e872fc573fe9c1bd0720c1b1fc5a777293f561e58949586a8e402"},
+        {"artifact_id": "rfc:jwt-retry-policy", "source_blake3": "2ffe428c37fdb630ea2472450568e94e7c763c0f802832120899ac09c3256b94"}
+      ],
+      "context_blake3": "1111111111111111111111111111111111111111111111111111111111111111",
+      "repetition": 2
+    },
+    {
+      "task_id": "auth:bounded-retries",
+      "strategy": "compiled",
+      "budget_tokens": 512,
+      "prompt_tokens": 438,
+      "output_tokens": 292,
+      "input_cost_microusd": 876,
+      "output_cost_microusd": 584,
+      "latency_ms": 920,
+      "quality_milli": 945,
+      "answer": "AuthVerifier::verify caps issuer availability handling at three attempts with exponential backoff, while signature errors fail immediately. The RFC and PR explain that this prevents retry amplification. After exhaustion the circuit breaker remains open until discovery recovers, the cache is invalidated, and a signed canary passes.",
+      "selected_evidence": [
+        {"artifact_id": "code:auth-verifier", "source_blake3": "fb852a46df67d0a3e341439d21cf8acd6ab98ee33cd2fdb4282a6cc793a7708f"},
+        {"artifact_id": "history:pr-1842", "source_blake3": "1bfcc6f94d46c51d8cff149c53c066262958b9dd864667da5883c3e21270153c"},
+        {"artifact_id": "ops:auth-runbook", "source_blake3": "b2dd2f55505e872fc573fe9c1bd0720c1b1fc5a777293f561e58949586a8e402"},
+        {"artifact_id": "rfc:jwt-retry-policy", "source_blake3": "2ffe428c37fdb630ea2472450568e94e7c763c0f802832120899ac09c3256b94"}
+      ],
+      "context_blake3": "2222222222222222222222222222222222222222222222222222222222222222",
+      "repetition": 1
+    },
+    {
+      "task_id": "auth:bounded-retries",
+      "strategy": "compiled",
+      "budget_tokens": 512,
+      "prompt_tokens": 442,
+      "output_tokens": 292,
+      "input_cost_microusd": 884,
+      "output_cost_microusd": 584,
+      "latency_ms": 930,
+      "quality_milli": 943,
+      "answer": "AuthVerifier::verify caps issuer availability handling at three attempts with exponential backoff, while signature errors fail immediately. The RFC and PR explain that this prevents retry amplification. After exhaustion the circuit breaker remains open until discovery recovers, the cache is invalidated, and a signed canary passes.",
+      "selected_evidence": [
+        {"artifact_id": "code:auth-verifier", "source_blake3": "fb852a46df67d0a3e341439d21cf8acd6ab98ee33cd2fdb4282a6cc793a7708f"},
+        {"artifact_id": "history:pr-1842", "source_blake3": "1bfcc6f94d46c51d8cff149c53c066262958b9dd864667da5883c3e21270153c"},
+        {"artifact_id": "ops:auth-runbook", "source_blake3": "b2dd2f55505e872fc573fe9c1bd0720c1b1fc5a777293f561e58949586a8e402"},
+        {"artifact_id": "rfc:jwt-retry-policy", "source_blake3": "2ffe428c37fdb630ea2472450568e94e7c763c0f802832120899ac09c3256b94"}
+      ],
+      "context_blake3": "2222222222222222222222222222222222222222222222222222222222222222",
+      "repetition": 2
+    },
+    {
+      "task_id": "auth:issuer-key-compromise",
+      "strategy": "full_permitted_context",
+      "budget_tokens": 4096,
+      "prompt_tokens": 2800,
+      "output_tokens": 260,
+      "input_cost_microusd": 5600,
+      "output_cost_microusd": 520,
+      "latency_ms": 1510,
+      "quality_milli": 960,
+      "answer": "The on-call engineer must rotate the issuer key, revoke the previous key identifier, invalidate every verifier cache, and hold the circuit breaker open. Recovery is permitted only after a signed canary token passes signature, audience, and expiry validation and the result is attached to the incident.",
+      "selected_evidence": [
+        {"artifact_id": "code:auth-verifier", "source_blake3": "fb852a46df67d0a3e341439d21cf8acd6ab98ee33cd2fdb4282a6cc793a7708f"},
+        {"artifact_id": "ops:auth-runbook", "source_blake3": "b2dd2f55505e872fc573fe9c1bd0720c1b1fc5a777293f561e58949586a8e402"},
+        {"artifact_id": "rfc:jwt-retry-policy", "source_blake3": "2ffe428c37fdb630ea2472450568e94e7c763c0f802832120899ac09c3256b94"}
+      ],
+      "context_blake3": "3333333333333333333333333333333333333333333333333333333333333333",
+      "repetition": 1
+    },
+    {
+      "task_id": "auth:issuer-key-compromise",
+      "strategy": "full_permitted_context",
+      "budget_tokens": 4096,
+      "prompt_tokens": 2800,
+      "output_tokens": 260,
+      "input_cost_microusd": 5600,
+      "output_cost_microusd": 520,
+      "latency_ms": 1500,
+      "quality_milli": 960,
+      "answer": "The on-call engineer must rotate the issuer key, revoke the previous key identifier, invalidate every verifier cache, and hold the circuit breaker open. Recovery is permitted only after a signed canary token passes signature, audience, and expiry validation and the result is attached to the incident.",
+      "selected_evidence": [
+        {"artifact_id": "code:auth-verifier", "source_blake3": "fb852a46df67d0a3e341439d21cf8acd6ab98ee33cd2fdb4282a6cc793a7708f"},
+        {"artifact_id": "ops:auth-runbook", "source_blake3": "b2dd2f55505e872fc573fe9c1bd0720c1b1fc5a777293f561e58949586a8e402"},
+        {"artifact_id": "rfc:jwt-retry-policy", "source_blake3": "2ffe428c37fdb630ea2472450568e94e7c763c0f802832120899ac09c3256b94"}
+      ],
+      "context_blake3": "3333333333333333333333333333333333333333333333333333333333333333",
+      "repetition": 2
+    },
+    {
+      "task_id": "auth:issuer-key-compromise",
+      "strategy": "compiled",
+      "budget_tokens": 512,
+      "prompt_tokens": 368,
+      "output_tokens": 250,
+      "input_cost_microusd": 736,
+      "output_cost_microusd": 500,
+      "latency_ms": 810,
+      "quality_milli": 950,
+      "answer": "Rotate the issuer key, revoke the previous key identifier, invalidate every verifier cache, and keep the circuit breaker open. A signed canary token must pass signature, audience, and expiry checks before recovery; attach that evidence to the incident.",
+      "selected_evidence": [
+        {"artifact_id": "code:auth-verifier", "source_blake3": "fb852a46df67d0a3e341439d21cf8acd6ab98ee33cd2fdb4282a6cc793a7708f"},
+        {"artifact_id": "ops:auth-runbook", "source_blake3": "b2dd2f55505e872fc573fe9c1bd0720c1b1fc5a777293f561e58949586a8e402"},
+        {"artifact_id": "rfc:jwt-retry-policy", "source_blake3": "2ffe428c37fdb630ea2472450568e94e7c763c0f802832120899ac09c3256b94"}
+      ],
+      "context_blake3": "4444444444444444444444444444444444444444444444444444444444444444",
+      "repetition": 1
+    },
+    {
+      "task_id": "auth:issuer-key-compromise",
+      "strategy": "compiled",
+      "budget_tokens": 512,
+      "prompt_tokens": 372,
+      "output_tokens": 250,
+      "input_cost_microusd": 744,
+      "output_cost_microusd": 500,
+      "latency_ms": 820,
+      "quality_milli": 948,
+      "answer": "Rotate the issuer key, revoke the previous key identifier, invalidate every verifier cache, and keep the circuit breaker open. A signed canary token must pass signature, audience, and expiry checks before recovery; attach that evidence to the incident.",
+      "selected_evidence": [
+        {"artifact_id": "code:auth-verifier", "source_blake3": "fb852a46df67d0a3e341439d21cf8acd6ab98ee33cd2fdb4282a6cc793a7708f"},
+        {"artifact_id": "ops:auth-runbook", "source_blake3": "b2dd2f55505e872fc573fe9c1bd0720c1b1fc5a777293f561e58949586a8e402"},
+        {"artifact_id": "rfc:jwt-retry-policy", "source_blake3": "2ffe428c37fdb630ea2472450568e94e7c763c0f802832120899ac09c3256b94"}
+      ],
+      "context_blake3": "4444444444444444444444444444444444444444444444444444444444444444",
+      "repetition": 2
+    }
+  ]
+}

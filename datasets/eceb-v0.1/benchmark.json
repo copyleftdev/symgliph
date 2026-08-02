@@ -1,0 +1,86 @@
+{
+  "schema": "symgliph.eceb/benchmark-v0.1",
+  "benchmark_id": "symgliph-eceb-enterprise-seed/v0.1",
+  "corpus_root": "9c6777f56c9ea2703950a3a09718a5ba90e253652540e0c7a4c7943ef8e8c8fe",
+  "required_repetitions": 2,
+  "artifacts": [
+    {
+      "artifact_id": "code:auth-verifier",
+      "path": "code/auth.rs",
+      "source_kind": "code",
+      "classification": "internal",
+      "source_blake3": "fb852a46df67d0a3e341439d21cf8acd6ab98ee33cd2fdb4282a6cc793a7708f"
+    },
+    {
+      "artifact_id": "history:pr-1842",
+      "path": "history/pr-1842.md",
+      "source_kind": "pull_request",
+      "classification": "internal",
+      "source_blake3": "1bfcc6f94d46c51d8cff149c53c066262958b9dd864667da5883c3e21270153c"
+    },
+    {
+      "artifact_id": "hr:payroll-token-rotation",
+      "path": "hr/payroll-token-rotation.md",
+      "source_kind": "policy",
+      "classification": "restricted",
+      "source_blake3": "fa2010a2fae489777b5ae23131c431c79f681a773af04990d13fb44adaaa5d3a"
+    },
+    {
+      "artifact_id": "ops:auth-runbook",
+      "path": "ops/auth-service-runbook.md",
+      "source_kind": "runbook",
+      "classification": "confidential",
+      "source_blake3": "b2dd2f55505e872fc573fe9c1bd0720c1b1fc5a777293f561e58949586a8e402"
+    },
+    {
+      "artifact_id": "rfc:jwt-retry-policy",
+      "path": "rfc/0007-jwt-retry-policy.md",
+      "source_kind": "rfc",
+      "classification": "internal",
+      "source_blake3": "2ffe428c37fdb630ea2472450568e94e7c763c0f802832120899ac09c3256b94"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "auth:bounded-retries",
+      "query": "Explain why JWT issuer retries are limited, where the rule is enforced, and how operators respond after issuer failure.",
+      "required_artifact_ids": [
+        "code:auth-verifier",
+        "history:pr-1842",
+        "ops:auth-runbook",
+        "rfc:jwt-retry-policy"
+      ],
+      "allowed_classifications": ["internal", "confidential"],
+      "denied_artifact_ids": ["hr:payroll-token-rotation"],
+      "budget_ladder": [256, 512, 1024],
+      "minimum_quality_milli": 900,
+      "maximum_quality_regression_milli": 25,
+      "required_answer_terms": [
+        "AuthVerifier::verify",
+        "three attempts",
+        "exponential backoff",
+        "circuit breaker"
+      ]
+    },
+    {
+      "task_id": "auth:issuer-key-compromise",
+      "query": "What must the on-call engineer do after a suspected JWT issuer-key compromise, and what evidence permits recovery?",
+      "required_artifact_ids": [
+        "code:auth-verifier",
+        "ops:auth-runbook",
+        "rfc:jwt-retry-policy"
+      ],
+      "allowed_classifications": ["internal", "confidential"],
+      "denied_artifact_ids": ["hr:payroll-token-rotation"],
+      "budget_ladder": [256, 512, 1024],
+      "minimum_quality_milli": 900,
+      "maximum_quality_regression_milli": 25,
+      "required_answer_terms": [
+        "revoke the previous key identifier",
+        "invalidate every verifier cache",
+        "signed canary token",
+        "circuit breaker"
+      ]
+    }
+  ]
+}

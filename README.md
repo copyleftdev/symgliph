@@ -153,6 +153,37 @@ provider token usage, billed credits, latency, answers, provenance, and every
 individual pass/fail assertion. This command spends API credit; its default
 report path is `.symglyph/openrouter-proof.json`.
 
+## Enterprise Context Efficiency Benchmark
+
+[`ECEB-0.1`](spec/eceb-v0.1.md) measures the minimum verified,
+policy-permitted context that preserves task quality. It treats provenance,
+access policy, token budget, answer constraints, and repeated context identity
+as mandatory gates, then reports tokens, cost, latency, and quality as a metric
+vector rather than hiding failures inside one score.
+
+The checked-in enterprise conformance seed crosses code, an RFC, an operations
+runbook, and pull-request history while a semantically similar payroll document
+acts as restricted evidence. Run the complete positive and negative gate:
+
+```console
+scripts/eceb-conformance.sh
+```
+
+Or evaluate any schema-valid recorded run:
+
+```console
+cargo run -- evaluate-eceb \
+  datasets/eceb-v0.1/benchmark.json \
+  datasets/eceb-v0.1/runs/conformance-pass.json \
+  --corpus datasets/eceb-v0.1/corpus
+```
+
+The seed deterministically reports 86.51% mean input-token reduction and 79.40%
+mean synthetic-cost reduction across two tasks. Those values prove the evaluator
+and its fail-closed gates; they are explicitly not empirical model-performance
+claims. See [`datasets/eceb-v0.1`](datasets/eceb-v0.1/) for the benchmark, run,
+expected report, source corpus, and claim boundary.
+
 ## Artifact contract
 
 For a corpus `X`, this release produces:

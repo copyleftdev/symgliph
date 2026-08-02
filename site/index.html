@@ -345,13 +345,18 @@
             does not establish general retrieval accuracy over all Fabric patterns
             or arbitrary goals. Expert double-review remains incomplete.
           </p>
-          <a
-            href="https://huggingface.co/datasets/codetestcode/semantic-routing-gold"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Inspect the published dataset <span aria-hidden="true">↗</span>
-          </a>
+          <div class="scope-links">
+            <a
+              href="https://huggingface.co/datasets/codetestcode/semantic-routing-gold"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Inspect the published dataset <span aria-hidden="true">↗</span>
+            </a>
+            <a href="./spec/ECEB-0.1.md">
+              Read the efficiency benchmark <span aria-hidden="true">→</span>
+            </a>
+          </div>
         </aside>
       </section>
 
@@ -395,7 +400,7 @@
           <p>
             The checked-in suite validates schemas, byte-exact roots, artifact
             hashes, context evidence, stale-source rejection, corrupt envelopes,
-            and token-budget failure.
+            token-budget failure, and ECEB policy leakage.
           </p>
         </div>
         <div class="command-block">

@@ -9,8 +9,8 @@ use std::{
 
 use clap::{Parser, Subcommand};
 use symgliph::{
-    ContextEngine, ContextRequest, CorpusBuilder, CorpusManifest, GlyphRenderer, serve_jsonl,
-    verify,
+    ContextEngine, ContextRequest, CorpusBuilder, CorpusManifest, EcebBenchmark, EcebRun,
+    GlyphRenderer, evaluate_eceb, serve_jsonl, verify,
 };
 
 #[derive(Debug, Parser)]
@@ -125,6 +125,19 @@ enum Command {
         #[arg(short, long)]
         manifest: Option<PathBuf>,
     },
+    /// Evaluate a recorded run under the ECEB quality, policy, and budget gates.
+    EvaluateEceb {
+        /// ECEB benchmark definition.
+        benchmark: PathBuf,
+        /// Recorded baseline and compiled-context observations.
+        run: PathBuf,
+        /// Directory containing the immutable benchmark corpus.
+        #[arg(long)]
+        corpus: PathBuf,
+        /// Optional report destination. Prints JSON to stdout when omitted.
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
 }
 
 fn main() -> ExitCode {
@@ -173,6 +186,12 @@ fn run(cli: Cli) -> Result<ExitCode, Box<dyn std::error::Error>> {
             max_ratio_bps,
         } => prove_context(&root, manifest, query, max_tokens, max_nodes, max_ratio_bps),
         Command::Serve { root, manifest } => serve(&root, manifest),
+        Command::EvaluateEceb {
+            benchmark,
+            run,
+            corpus,
+            output,
+        } => evaluate_eceb_command(&benchmark, &run, &corpus, output.as_deref()),
     }
 }
 
@@ -319,6 +338,33 @@ fn serve(root: &Path, manifest: Option<PathBuf>) -> CliResult {
     let stdout = io::stdout();
     serve_jsonl(&engine, stdin.lock(), stdout.lock())?;
     Ok(ExitCode::SUCCESS)
+}
+
+fn evaluate_eceb_command(
+    benchmark_path: &Path,
+    run_path: &Path,
+    corpus: &Path,
+    output: Option<&Path>,
+) -> CliResult {
+    let benchmark: EcebBenchmark = serde_json::from_slice(&fs::read(benchmark_path)?)?;
+    let run: EcebRun = serde_json::from_slice(&fs::read(run_path)?)?;
+    benchmark.verify_corpus(corpus)?;
+    let report = evaluate_eceb(&benchmark, &run)?;
+    let encoded = serde_json::to_vec_pretty(&report)?;
+    if let Some(path) = output {
+        fs::write(path, &encoded)?;
+    } else {
+        println!("{}", String::from_utf8(encoded)?);
+    }
+    if report.passed {
+        Ok(ExitCode::SUCCESS)
+    } else {
+        eprintln!(
+            "ECEB failed: qualified_tasks={}/{}",
+            report.qualified_tasks, report.total_tasks
+        );
+        Ok(ExitCode::from(2))
+    }
 }
 
 fn context_engine(

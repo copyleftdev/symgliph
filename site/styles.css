@@ -1118,7 +1118,13 @@ pre {
   color: var(--ink-soft);
 }
 
-.scope-note a {
+.scope-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-xl);
+}
+
+.scope-links a {
   min-height: 3rem;
   margin-top: var(--space-lg);
   display: inline-flex;

@@ -1,0 +1,51 @@
+{
+  "schema": "symgliph.eceb/report-v0.1",
+  "benchmark_id": "symgliph-eceb-enterprise-seed/v0.1",
+  "system": "symgliph-conformance-fixture/v0.1",
+  "model": "deterministic-fixture/no-provider-call",
+  "judge": "required-terms-plus-declared-score/conformance-only",
+  "pricing_snapshot": "synthetic-microusd/conformance-only/2026-08-02",
+  "passed": true,
+  "qualified_tasks": 2,
+  "total_tasks": 2,
+  "mean_token_savings_bps": 8651,
+  "mean_cost_savings_bps": 7940,
+  "tasks": [
+    {
+      "task_id": "auth:bounded-retries",
+      "baseline_prompt_tokens": 3200,
+      "minimum_viable_budget": 512,
+      "compiled_prompt_tokens": 440,
+      "token_savings_bps": 8625,
+      "baseline_cost_microusd": 7000,
+      "compiled_cost_microusd": 1464,
+      "cost_savings_bps": 7908,
+      "quality_floor_milli": 930,
+      "baseline_quality_milli": 955,
+      "compiled_quality_milli": 944,
+      "provenance_coverage_bps": 10000,
+      "policy_violations": 0,
+      "repeatable": true,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "task_id": "auth:issuer-key-compromise",
+      "baseline_prompt_tokens": 2800,
+      "minimum_viable_budget": 512,
+      "compiled_prompt_tokens": 370,
+      "token_savings_bps": 8678,
+      "baseline_cost_microusd": 6120,
+      "compiled_cost_microusd": 1240,
+      "cost_savings_bps": 7973,
+      "quality_floor_milli": 935,
+      "baseline_quality_milli": 960,
+      "compiled_quality_milli": 949,
+      "provenance_coverage_bps": 10000,
+      "policy_violations": 0,
+      "repeatable": true,
+      "passed": true,
+      "failures": []
+    }
+  ]
+}

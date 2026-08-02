@@ -33,6 +33,8 @@ jobs:
         run: cargo test --all-features --all-targets --locked
       - name: Validate SCGP-0.1
         run: spec/validate.sh
+      - name: Validate ECEB-0.1
+        run: scripts/eceb-conformance.sh
       - name: Build documentation
         run: cargo doc --all-features --no-deps --locked
       - name: Package
