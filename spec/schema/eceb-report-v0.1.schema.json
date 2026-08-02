@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://symgliph.org/schema/eceb-report-v0.1.schema.json",
+  "title": "Symgliph ECEB report v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "benchmark_id",
+    "system",
+    "model",
+    "judge",
+    "pricing_snapshot",
+    "passed",
+    "qualified_tasks",
+    "total_tasks",
+    "mean_token_savings_bps",
+    "mean_cost_savings_bps",
+    "tasks"
+  ],
+  "properties": {
+    "schema": {"const": "symgliph.eceb/report-v0.1"},
+    "benchmark_id": {"type": "string", "minLength": 1},
+    "system": {"type": "string", "minLength": 1},
+    "model": {"type": "string", "minLength": 1},
+    "judge": {"type": "string", "minLength": 1},
+    "pricing_snapshot": {"type": "string", "minLength": 1},
+    "passed": {"type": "boolean"},
+    "qualified_tasks": {"type": "integer", "minimum": 0},
+    "total_tasks": {"type": "integer", "minimum": 0},
+    "mean_token_savings_bps": {"type": ["integer", "null"], "minimum": 0, "maximum": 10000},
+    "mean_cost_savings_bps": {"type": ["integer", "null"], "minimum": 0, "maximum": 10000},
+    "tasks": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/task_report"}
+    }
+  },
+  "$defs": {
+    "nullable_nonnegative_integer": {"type": ["integer", "null"], "minimum": 0},
+    "nullable_bps": {"type": ["integer", "null"], "minimum": 0, "maximum": 10000},
+    "task_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "baseline_prompt_tokens",
+        "minimum_viable_budget",
+        "compiled_prompt_tokens",
+        "token_savings_bps",
+        "baseline_cost_microusd",
+        "compiled_cost_microusd",
+        "cost_savings_bps",
+        "quality_floor_milli",
+        "baseline_quality_milli",
+        "compiled_quality_milli",
+        "provenance_coverage_bps",
+        "policy_violations",
+        "repeatable",
+        "passed",
+        "failures"
+      ],
+      "properties": {
+        "task_id": {"type": "string", "minLength": 1},
+        "baseline_prompt_tokens": {"type": "integer", "minimum": 0},
+        "minimum_viable_budget": {"$ref": "#/$defs/nullable_nonnegative_integer"},
+        "compiled_prompt_tokens": {"$ref": "#/$defs/nullable_nonnegative_integer"},
+        "token_savings_bps": {"$ref": "#/$defs/nullable_bps"},
+        "baseline_cost_microusd": {"type": "integer", "minimum": 0},
+        "compiled_cost_microusd": {"$ref": "#/$defs/nullable_nonnegative_integer"},
+        "cost_savings_bps": {"$ref": "#/$defs/nullable_bps"},
+        "quality_floor_milli": {"type": "integer", "minimum": 0, "maximum": 1000},
+        "baseline_quality_milli": {"type": "integer", "minimum": 0, "maximum": 1000},
+        "compiled_quality_milli": {"type": ["integer", "null"], "minimum": 0, "maximum": 1000},
+        "provenance_coverage_bps": {"type": "integer", "minimum": 0, "maximum": 10000},
+        "policy_violations": {"type": "integer", "minimum": 0},
+        "repeatable": {"type": "boolean"},
+        "passed": {"type": "boolean"},
+        "failures": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

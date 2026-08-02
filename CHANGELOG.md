@@ -12,6 +12,8 @@ the project intends to use Semantic Versioning after its first stable release.
 - Bright kinetic public presentation site and GitHub Pages deployment workflow.
 - Public contribution, conduct, security, citation, and issue-reporting files.
 - Published semantic-routing gold seed and blind-discovery proof documentation.
+- ECEB-0.1 draft specification, JSON Schemas, multi-source enterprise
+  conformance seed, executable evaluator, and negative policy/provenance gates.
 
 ### Changed
 

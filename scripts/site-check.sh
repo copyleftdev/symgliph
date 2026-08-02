@@ -22,6 +22,7 @@ done
 for target in \
   "https://github.com/copyleftdev/symgliph" \
   "spec/symgliph-context-glyph-v0.1.md" \
+  "spec/ECEB-0.1.md" \
   "https://huggingface.co/datasets/codetestcode/semantic-routing-gold"; do
   rg --fixed-strings "$target" "$site_root/index.html" >/dev/null || {
     echo "error: missing public target $target" >&2

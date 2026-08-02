@@ -12,6 +12,7 @@
 mod cargo_context;
 mod context;
 mod corpus;
+mod eceb;
 mod error;
 mod glyph;
 mod golden;
@@ -28,6 +29,12 @@ pub use context::{
     FullContext,
 };
 pub use corpus::{CorpusBuilder, verify};
+pub use eceb::{
+    ECEB_BENCHMARK_SCHEMA_V01, ECEB_REPORT_SCHEMA_V01, ECEB_RUN_SCHEMA_V01, EcebArtifact,
+    EcebBenchmark, EcebEvidenceSelection, EcebObservation, EcebReport, EcebRun, EcebStrategy,
+    EcebTask, EcebTaskReport, EcebValidationError, EnterpriseSourceKind, InformationClassification,
+    evaluate_eceb,
+};
 pub use error::{Error, Result};
 pub use glyph::{GLYPH_PROFILE_SVG_V1, GlyphOptions, GlyphRenderer};
 pub use golden::{

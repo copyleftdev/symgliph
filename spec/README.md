@@ -4,11 +4,20 @@ This directory is the implementation-independent contract for Symgliph 0.1.
 
 - [`symgliph-context-glyph-v0.1.md`](symgliph-context-glyph-v0.1.md) is the
   normative draft specification.
+- [`eceb-v0.1.md`](eceb-v0.1.md) defines the quality-constrained Enterprise
+  Context Efficiency Benchmark.
 - [`schema/`](schema/) contains JSON Schema 2020-12 definitions for interchange
   artifacts and conformance vectors.
 - [`vectors/basic/`](vectors/basic/) is the mandatory deterministic test vector.
 - [`validate.sh`](validate.sh) is the conformance entry point for this reference
   implementation.
+
+ECEB has an independent gate because benchmark validity and SCGP protocol
+conformance are different claims:
+
+```console
+scripts/eceb-conformance.sh
+```
 
 Run the complete local conformance gate from the repository root:
 
