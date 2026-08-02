@@ -1,4 +1,4 @@
-# Verified AI context
+# Source-verifiable AI context
 
 Symgliph can reduce model input tokens, but the visual glyph is an identity and
 navigation surface—not a secret alternate language a pretrained model can

@@ -12,34 +12,38 @@ source repository without navigating a product-marketing maze.
 
 ## 2. Primary user action
 
-Understand that Symgliph is a verified semantic address space—not magical image
-compression—then open the formal specification or inspect the implementation.
+Understand that Symgliph is an experimental research protocol and
+source-verifiable context compiler, then inspect its evidence, formal contract,
+or implementation.
 
 ## 3. Design direction
 
 The site expresses the project's lucid, forensic, kinetic personality as a
-bright standards laboratory. A continuously reconfigured context glyph becomes
-the memorable object. Vermilion is used only for progress, proof, and primary
-actions; a green-black ink marks verified state. Typography feels like a
-carefully designed protocol exhibit, not a generic developer landing page.
+bright standards laboratory. A corpus → roots → bounded-packet sequence becomes
+the memorable mechanism. The geometric mark remains a brand signature and
+optional corpus fingerprint. Vermilion is used only for progress, proof, and
+primary actions; a green-black ink marks verified source state. Typography
+feels like a carefully designed protocol exhibit, not a generic developer
+landing page.
 
 ## 4. Layout strategy
 
 The page is a vertical argument:
 
-1. Name the concept with a large asymmetric hero.
-2. Demonstrate corpus → graph → packet through a sticky kinetic frame.
-3. State exactly what the glyph is and is not.
-4. Present measured Fabric pilot evidence with its scope attached.
-5. Show the four conformance classes as an ordered protocol stack.
-6. End with the specification and repository as the inevitable next actions.
+1. Define source-verifiable context and its claim boundary in the hero.
+2. Show the four protocol capabilities and make Context/Glyph independence clear.
+3. Demonstrate corpus → graph → roots → packet through a sticky kinetic frame.
+4. Present the 30-task Multi-SWE-bench result with its quality tradeoff attached.
+5. Separate protocol guarantees from open research questions.
+6. End with the enterprise direction explicitly framed as future work.
 
 Generous transitions separate stages. Repeated equal cards are avoided; facts
 use ruled tables, inline annotations, and a single protocol ledger.
 
 ## 5. Key states
 
-- Default: complete story, live glyph, proof figures, and working links.
+- Default: complete protocol/compiler story, live compilation sequence, measured
+  figures, and working links.
 - Loading: no blocking state; HTML is meaningful before fonts or JavaScript.
 - JavaScript unavailable: all content and navigation remain accessible.
 - Reduced motion: transformations become short opacity changes; the narrative
@@ -51,18 +55,18 @@ use ruled tables, inline annotations, and a single protocol ledger.
 
 ## 6. Interaction model
 
-Scroll advances a five-step visual compilation in the kinetic frame. Clicking a
+Scroll advances a four-step visual compilation in the kinetic frame. Clicking a
 stage label moves to its explanatory section. The navigation exposes reading
 progress. Buttons have complete focus, hover, active, and visited treatment.
 There are no carousels, modals, autoplay media, or hidden critical controls.
 
 ## 7. Content requirements
 
-- Honest one-sentence definition and non-goal.
-- Pipeline: canonicalize, compile, verify, retrieve, render.
-- Exact pilot numbers with the six-goal/24-pattern limitation adjacent.
+- Honest one-sentence definition and explicit verification boundary.
+- Pipeline: index identity, derive structure, commit roots, select/verify/pack.
+- Exact 30-task study numbers with the recall tradeoff adjacent.
 - SCGP classes I, S, G, and C.
-- `spec/validate.sh` command with copy interaction and live confirmation.
+- Independent SCGP, ECEB, and study replay commands with copy interaction.
 - Links to the normative spec, dataset, and target GitHub repository.
 - `copyleftdev` attribution and existing MIT/Apache-2.0 licensing statement.
 
@@ -85,3 +89,5 @@ There are no carousels, modals, autoplay media, or hidden critical controls.
   `https://github.com/copyleftdev/symgliph`.
 - Existing dual MIT/Apache-2.0 licensing is preserved; account ownership is not
   treated as a request to change the legal license.
+- The public identity leads with the research protocol and context compiler.
+  Enterprise governance is a future direction; the SVG is optional.

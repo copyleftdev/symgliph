@@ -1,0 +1,570 @@
+{
+  "schema": "symgliph.eceb/study-suite-v0.1",
+  "suite_id": "symgliph-eceb-multiswe-rust/v0.1",
+  "source": {
+    "name": "Multi-SWE-bench Rust",
+    "url": "https://huggingface.co/datasets/ByteDance-Seed/Multi-SWE-bench",
+    "revision": "56ff018c04a38e27ada1e9d0a6d5839a51f88f0d",
+    "license": "CC0-1.0 for ByteDance-owned dataset rights; upstream repository licenses continue to apply"
+  },
+  "selection_protocol": "From BurntSushi/ripgrep, sharkdp/fd, tokio-rs/bytes, tokio-rs/tracing, keep tasks with a <50,000-byte fix patch and at least one Rust fix path; select 10 docs-linked, 10 multi-Rust-file, and 10 single-Rust-file tasks by BLAKE3(task_id), without replacement.",
+  "required_repetitions": 1,
+  "tasks": [
+    {
+      "task_id": "BurntSushi__ripgrep-1294",
+      "repository": "BurntSushi/ripgrep",
+      "base_commit": "392682d35296bda5c0d0cccf43bae55be3d084df",
+      "pull_request_url": "https://github.com/BurntSushi/ripgrep/pull/1294",
+      "issue_urls": [
+        "https://github.com/BurntSushi/ripgrep/issues/1293"
+      ],
+      "query": "Issue #1293: For to --iglob even if -g\n\n#### What version of ripgrep are you using?\r\n\r\nripgrep 11.0.1\r\n-SIMD -AVX (compiled)\r\n+SIMD +AVX (runtime)\r\n\r\n\r\n#### How did you install ripgrep?\r\n\r\nbrew install\r\n\r\n#### What operating system are you using ripgrep on?\r\n\r\nMac OSx lastest\r\n\r\n#### Describe your question, feature request, or bug.\r\n\r\nHow do I force --iglob for all my searches even if I specify -g ..\r\nI would like to avoid having to write a custom function/wrapper\r\n\r\nThanks",
+      "gold_paths": [
+        "complete/_rg",
+        "src/app.rs",
+        "src/args.rs"
+      ],
+      "strata": [
+        "multi_file"
+      ]
+    },
+    {
+      "task_id": "BurntSushi__ripgrep-1367",
+      "repository": "BurntSushi/ripgrep",
+      "base_commit": "4858267f3b97fe2823d2ce104c1f90ec93eee8d7",
+      "pull_request_url": "https://github.com/BurntSushi/ripgrep/pull/1367",
+      "issue_urls": [
+        "https://github.com/BurntSushi/ripgrep/issues/1319"
+      ],
+      "query": "Issue #1319: match bug\n\n```\r\n$ rg --version\r\nripgrep 11.0.1 (rev 7bf7ceb5d3)\r\n-SIMD -AVX (compiled)\r\n+SIMD +AVX (runtime)\r\n```\r\n\r\nThis matches:\r\n\r\n```\r\n$ echo 'CCAGCTACTCGGGAGGCTGAGGCTGGAGGATCGCTTGAGTCCAGGAGTTC' | egrep 'CCAGCTACTCGGGAGGCTGAGGCTGGAGGATCGCTTGAGTCCAGGAG[ATCG]{2}C'\r\nCCAGCTACTCGGGAGGCTGAGGCTGGAGGATCGCTTGAGTCCAGGAGTTC\r\n```\r\n\r\nBut this doesn't:\r\n\r\n```\r\n$ echo 'CCAGCTACTCGGGAGGCTGAGGCTGGAGGATCGCTTGAGTCCAGGAGTTC' | rg 'CCAGCTACTCGGGAGGCTGAGGCTGGAGGATCGCTTGAGTCCAGGAG[ATCG]{2}C'\r\n```\r\n\r\nTo minimize, this doesn't match:\r\n\r\n```\r\n$ rg 'TTGAGTCCAGGAG[ATCG]{2}C' /tmp/subject\r\n```\r\n\r\nBut this does:\r\n\r\n```\r\n$ rg 'TGAGTCCAGGAG[ATCG]{2}C' /tmp/subject\r\n1:CCAGCTACTCGGGAGGCTGAGGCTGGAGGATCGCTTGAGTCCAGGAGTTC\r\n```\r\n\r\nThe only difference between the latter two is that the latter removes the first\r\n`T` from the regex.\r\n\r\nFrom inspecting the `--trace` output, I note that from the former regex, it\r\nsays this:\r\n\r\n```\r\nDEBUG|grep_regex::literal|grep-regex/src/literal.rs:105: required literals found: [Complete(TTGAGTCCAGGAGAC), Complete(TTGAGTCCAGGAGCC), Complete(TTGAGTCCAGGAGGC), Complete(TTGAGTCCAGGAGTC)]\r\nTRACE|grep_regex::matcher|grep-regex/src/matcher.rs:52: extracted fast line regex: (?-u:TTGAGTCCAGGAGAC|TTGAGTCCAGGAGCC|TTGAGTCCAGGAGGC|TTGAGTCCAGGAGTC)\r\n```\r\n\r\nBut in the latter regex (the one that works), we have this:\r\n\r\n```\r\nDEBUG|grep_regex::literal|grep-regex/src/literal.rs:59: literal prefixes detected: Literals { lits: [Complete(TGAGTCCAGGAGAAC), Complete(TGAGTCCAGGAGCAC), Complete(TGAGTCCAGGAGGAC), Complete(TGAGTCC\r\nAGGAGTAC), Complete(TGAGTCCAGGAGACC), Complete(TGAGTCCAGGAGCCC), Complete(TGAGTCCAGGAGGCC), Complete(TGAGTCCAGGAGTCC), Complete(TGAGTCCAGGAGAGC), Complete(TGAGTCCAGGAGCGC), Complete(TGAGTCCAGGAGGGC)\r\n, Complete(TGAGTCCAGGAGTGC), Complete(TGAGTCCAGGAGATC), Complete(TGAGTCCAGGAGCTC), Complete(TGAGTCCAGGAGGTC), Complete(TGAGTCCAGGAGTTC)], limit_size: 250, limit_class: 10 }\r\n```\r\n\r\nTherefore, this is almost certainly a bug in literal extraction. Moreover,\r\nthis Rust program correctly prints `true`:\r\n\r\n```rust\r\nfn main() {\r\n    let pattern = r\"CCAGCTACTCGGGAGGCTGAGGCTGGAGGATCGCTTGAGTCCAGGAG[ATCG]{2}C\";\r\n    let haystack = \"CCAGCTACTCGGGAGGCTGAGGCTGGAGGATCGCTTGAGTCCAGGAGTTC\";\r\n\r\n    let re = regex::Regex::new(pattern).unwrap();\r\n    println!(\"{:?}\", re.is_match(haystack));\r\n}\r\n```\r\n\r\nWhich points the finger at `grep-regex`'s inner literal extraction. Sigh.",
+      "gold_paths": [
+        "grep-regex/src/literal.rs"
+      ],
+      "strata": [
+        "single_file"
+      ]
+    },
+    {
+      "task_id": "BurntSushi__ripgrep-1642",
+      "repository": "BurntSushi/ripgrep",
+      "base_commit": "ffd4c9ccba0ffc74270a8d3ae75f11a7ba7a1a64",
+      "pull_request_url": "https://github.com/BurntSushi/ripgrep/pull/1642",
+      "issue_urls": [
+        "https://github.com/BurntSushi/ripgrep/issues/1380"
+      ],
+      "query": "Issue #1380: Search does not stop with --max-count and --context with matches in the context lines\n\n#### What version of ripgrep are you using?\r\n\r\nripgrep 11.0.2\r\n-SIMD -AVX (compiled)\r\n+SIMD -AVX (runtime)\r\n\r\n#### How did you install ripgrep?\r\n\r\nGithub binary release\r\n\r\n#### What operating system are you using ripgrep on?\r\n\r\nLinux, RHEL 7.7\r\n\r\n#### Describe your question, feature request, or bug.\r\n\r\nUnexpected behavior when combining --max-count with --context, if there are additional matches in the context. This is not really a bug, more like inconsistent behavior.\r\n\r\nI am searching for the first match in one file and want to print the next _n_ lines.\r\nIf there are no additional matches in the context, then the search output stops after the first result and prints the next _n_ lines.\r\nIf there is an additional match within the next _n_ lines, then (it seems like) rg treats this as a match and restarts its internal context line counter, printing an additional _n_ lines. \r\n\r\nI am aware that --max-count is a limit on per-line matches. But it _works_ for some input files and it does not work for some other files, which is unexpected. Also, it appears somewhat similar to #402.\r\n\r\n#### If this is a bug, what are the steps to reproduce the behavior?\r\n```\r\n> cat rgtest.txt\r\na\r\nb\r\nc\r\nd\r\ne\r\nd\r\ne\r\nd\r\ne\r\nd\r\ne\r\n```\r\n\r\n#### If this is a bug, what is the actual behavior?\r\n\r\nWorking as expected: Print first result and next line:\r\n```\r\n> rg -m 1 -A 1 d rgtest.txt\r\n4:d\r\n5-e\r\n```\r\nWorking as expected: Do \"print first result and next line\" twice:\r\n```\r\n> rg -m 2 -A 1 d rgtest.txt\r\n4:d\r\n5-e\r\n6:d\r\n7-e\r\n```\r\n\r\nUnexpected: Print first result and next two lines\r\n```\r\n> rg -m 1 -A 2 d rgtest.txt\r\n4:d\r\n5-e\r\n6:d\r\n7-e\r\n8:d\r\n9-e\r\n10:d\r\n11-e\r\n12-\r\n```\r\nExpected result:\r\n```\r\n4:d\r\n5-e\r\n6:d\r\n```\r\n\r\n#### If this is a bug, what is the expected behavior?\r\nNot a bug, but a wish for consistency (i.e. _please fix it for my specific use case_)",
+      "gold_paths": [
+        "crates/printer/src/json.rs",
+        "crates/printer/src/standard.rs"
+      ],
+      "strata": [
+        "multi_file"
+      ]
+    },
+    {
+      "task_id": "BurntSushi__ripgrep-1980",
+      "repository": "BurntSushi/ripgrep",
+      "base_commit": "9b01a8f9ae53ebcd05c27ec21843758c2c1e823f",
+      "pull_request_url": "https://github.com/BurntSushi/ripgrep/pull/1980",
+      "issue_urls": [
+        "https://github.com/BurntSushi/ripgrep/issues/1791"
+      ],
+      "query": "Issue #1791: Support apply smart case to each individual search pattern separately\n\n#### Describe your feature request\r\n\r\nripgrep support to search several patterns together by `-e` or listing patterns in a file and using `-f` to specify the file. \r\nMeanwhile, `--smart-case` option can judge search pattern if it needs a case sensitive searching. But, for now, all patterns are treated together to match the smart case rule. i.e. if I use `rg -S -e Abc -e bcd`, search pattern `bcd` also be treated as case sensitive. \r\nSo, I think it's better to support apply smart case rule to every search pattern separately, especially in the `-f` usage. But I am not sure if patterns in a single regex should support this.\r\n\r\nI think ripgrep's man page for this change would be like:\r\n```\r\n -S, --smart-case\r\n            Searches case insensitively if the pattern is all lowercase. Search case\r\n            sensitively otherwise. Every individual search pattern follow this rule \r\n            by itself, including PATTERN specified by -e and patterns in PATTERNFILE\r\n            specified by -f.\r\n```",
+      "gold_paths": [
+        "crates/core/app.rs",
+        "crates/core/args.rs",
+        "crates/pcre2/src/matcher.rs",
+        "crates/regex/src/config.rs",
+        "crates/regex/src/matcher.rs",
+        "crates/regex/src/word.rs"
+      ],
+      "strata": [
+        "multi_file"
+      ]
+    },
+    {
+      "task_id": "BurntSushi__ripgrep-2576",
+      "repository": "BurntSushi/ripgrep",
+      "base_commit": "fed4fea217abbc502f2e823465de903c8f2b623d",
+      "pull_request_url": "https://github.com/BurntSushi/ripgrep/pull/2576",
+      "issue_urls": [
+        "https://github.com/BurntSushi/ripgrep/issues/2574"
+      ],
+      "query": "Issue #2574: Incomplete matches when using the `--word-regexp` flag\n\n#### What version of ripgrep are you using?\r\nripgrep 13.0.0\r\n-SIMD -AVX (compiled)\r\n\r\n#### How did you install ripgrep?\r\n`wget https://github.com/BurntSushi/ripgrep/releases/download/13.0.0/ripgrep-13.0.0-x86_64-unknown-linux-musl.tar.gz`\r\n\r\n#### What operating system are you using ripgrep on?\r\nMac and Linux\r\n\r\n#### Describe your bug.\r\nAccording to the manual: \r\n```\r\n-w, --word-regexp\r\n            Only show matches surrounded by word boundaries. This is roughly equivalent to\r\n            putting \\b before and after all of the search patterns.\r\n```\r\n\r\nI'm using this text as a sample file:\r\n```\r\nsome.domain.com\r\nsome.domain.com/x\r\nsome.domain.com\r\n```\r\n\r\nAnd here is some very naive regex that searches for \"domains\" (not really, but it is enough to show the problem):\r\n`\"([\\w]+[.])*domain[.](\\w)+`\r\n\r\nRunning this regex with the `-w` flag (`rg -w \"([\\w]+[.])*domain[.](\\w)+\"`) matches the first and third strings properly (`some.domain.com`), but for the second one **starts capturing from the second char onwards**, meaning it matches `ome.domain.com`.\r\n\r\nIf I change the execution, remove the `-w` flag and wrap the regex with `\\b` (`rg \"\\b([\\w]+[.])*domain[.](\\w)+\\b\"`), then all lines are matched properly (`some.domain.com` is matched).\r\n\r\n#### What are the steps to reproduce the behavior?\r\nExplained above.\r\n\r\n#### What is the actual behavior?\r\nhttps://gist.github.com/ilia-cy/396f43f57057e42723d4a3dc87d4e994\r\nThe matches aren't shown here because they are highlighted in the terminal, so i'm adding a screenshot:\r\n\r\n<img width=\"270\" alt=\"image\" src=\"https://github.com/BurntSushi/ripgrep/assets/60312091/04a73a38-4829-4c16-8497-9f53a5219ac5\">\r\n\r\n\r\n#### What is the expected behavior?\r\nI would expect that the flag usage would work similarly as wrapping the pattern with `\\b` (as the manual indicates), so that all the `some.domain.com` instances will be matched.",
+      "gold_paths": [
+        "CHANGELOG.md",
+        "crates/regex/src/word.rs"
+      ],
+      "strata": [
+        "docs",
+        "single_file"
+      ]
+    },
+    {
+      "task_id": "BurntSushi__ripgrep-954",
+      "repository": "BurntSushi/ripgrep",
+      "base_commit": "223d7d9846bff4a9aaf6ba84f5662a1ee7ffa900",
+      "pull_request_url": "https://github.com/BurntSushi/ripgrep/pull/954",
+      "issue_urls": [
+        "https://github.com/BurntSushi/ripgrep/issues/948"
+      ],
+      "query": "Issue #948: use different exit codes for \"no match\" and \"error\"\n\n#### What version of ripgrep are you using?\r\n\r\n0.8.1\r\n\r\n#### How did you install ripgrep?\r\n\r\nHomebrew\r\n\r\n#### What operating system are you using ripgrep on?\r\n\r\nmacOS 10.13.5\r\n\r\n#### Describe your question, feature request, or bug.\r\n\r\nHi!\r\n\r\nI am using ripgrep from within a node.js program using `child_process.exec()`. I've noticed that when I don't find anyhting in a search, ripgrep terminates with a non-zero exit code thus informing `child_process.exec()` that \"something went wrong\".\r\n\r\nI'd simply like to know, if there is any flag one can use or other measure to prevent a non-zero exit code during the aforementioned circumstances. I can solve the issue from with the node.js program, but would think \"manipulating\" the exit code would be a more elegant solution.",
+      "gold_paths": [
+        "src/main.rs"
+      ],
+      "strata": [
+        "single_file"
+      ]
+    },
+    {
+      "task_id": "sharkdp__fd-1079",
+      "repository": "sharkdp/fd",
+      "base_commit": "218d475cb21763deaf0ecc8d46078b8f289d03a7",
+      "pull_request_url": "https://github.com/sharkdp/fd/pull/1079",
+      "issue_urls": [
+        "https://github.com/sharkdp/fd/issues/1072"
+      ],
+      "query": "Issue #1072: fd does not want to work when cwd is non existent\n\n**What version of `fd` are you using?**\r\n`fd 8.3.1`\r\n`fish, version 3.3.1`\r\n\r\n```sh\r\n$ cd /mnt/path/to/some/external/drive\r\n# Unmount the drive\r\n# Remount the drive at the same space (may not be necessary)\r\nfdfind someFolder /home/zykino/some/path/\r\n[fd error]: Could not retrieve current directory (has it been deleted?).\r\n```\r\n\r\nI think this is a bug: when providing a path the cwd should not be accessed.",
+      "gold_paths": [
+        "CHANGELOG.md",
+        "src/main.rs"
+      ],
+      "strata": [
+        "docs",
+        "single_file"
+      ]
+    },
+    {
+      "task_id": "sharkdp__fd-1121",
+      "repository": "sharkdp/fd",
+      "base_commit": "ee2396b57a2590a9e534e407d45fa454b32df799",
+      "pull_request_url": "https://github.com/sharkdp/fd/pull/1121",
+      "issue_urls": [
+        "https://github.com/sharkdp/fd/issues/898"
+      ],
+      "query": "Issue #898: [BUG] `--strip-cwd-prefix` does nothing\n\nSorry for not using the official bug template, it always returned error code 400 on my end, and acted pretty buggy in general.\r\n\r\n## Bug description ##\r\n\r\nI use a variant of the following line to find pdf files and sort them by date: \r\n\r\n```\r\nfd --strip-cwd-prefix -e pdf -X ls -t\r\n```\r\n`--strip-cwd-prefix` should remove the leading `./` string from the output (as per https://github.com/sharkdp/fd/pull/861). However, this string is still present in the output of `fd` in my interactive shell session, as well as in my shell scripts.\r\n\r\n## Expected behavior ##\r\n\r\n`fd` should always remove the leading `./` when I invoke it with `--strip-cwd-prefix`.\r\n\r\n\r\n## Version information ##\r\n\r\n```console\r\n$ fd --version\r\nfd 8.3.0\r\n$ uname -srm\r\nLinux 5.15.5-arch1-1 x86_64\r\n$ lsb-release -a\r\n-e LSB Version:\t1.4\r\n-e Distributor ID:\tArch\r\n-e Description:\tArch Linux\r\n-e Release:\trolling\r\n-e Codename:\tn/a\r\n\r\n```",
+      "gold_paths": [
+        "CHANGELOG.md",
+        "src/app.rs",
+        "src/dir_entry.rs",
+        "src/exec/job.rs",
+        "src/main.rs",
+        "src/output.rs",
+        "src/walk.rs"
+      ],
+      "strata": [
+        "docs",
+        "multi_file"
+      ]
+    },
+    {
+      "task_id": "sharkdp__fd-1162",
+      "repository": "sharkdp/fd",
+      "base_commit": "cbd11d8a45dc80392c5f1be9679051085e6a3376",
+      "pull_request_url": "https://github.com/sharkdp/fd/pull/1162",
+      "issue_urls": [
+        "https://github.com/sharkdp/fd/issues/1160"
+      ],
+      "query": "Issue #1160: Panic when using `-j` flag\n\nAfter installing the latest version of `fd-find` (8.5.0), I am getting the following error when I rust fd in signle-thread mode:\r\n\r\n```\r\n$ fd -j 1\r\nthread 'main' panicked at 'Mismatch between definition and access of `threads`. Could not downcast to TypeId { t: 18349839772473174998 }, need to downcast to TypeId { t: 12390601965711666277 }\r\n', /home/ilya/.cargo/registry/src/github.com-1ecc6299db9ec823/clap-4.0.18/src/parser/error.rs:30:9\r\nstack backtrace:\r\n   0: rust_begin_unwind\r\n             at /rustc/a55dd71d5fb0ec5a6a3a9e8c27b2127ba491ce52/library/std/src/panicking.rs:584:5\r\n   1: core::panicking::panic_fmt\r\n             at /rustc/a55dd71d5fb0ec5a6a3a9e8c27b2127ba491ce52/library/core/src/panicking.rs:142:14\r\n   2: <fd::cli::Opts as clap::derive::FromArgMatches>::from_arg_matches_mut\r\n   3: fd::main\r\nnote: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.\r\n```\r\nWithout `-j 1` it works fine. The panic is present if using other number with `-j` flag, such as `-j 2` etc.\r\n\r\n**What version of `fd` are you using?**\r\n```\r\n$ fd --version\r\nfd 8.5.0\r\n```",
+      "gold_paths": [
+        "src/cli.rs"
+      ],
+      "strata": [
+        "single_file"
+      ]
+    },
+    {
+      "task_id": "sharkdp__fd-497",
+      "repository": "sharkdp/fd",
+      "base_commit": "0f2429cabcb591df74fc2ab3e32b3ac967264f6d",
+      "pull_request_url": "https://github.com/sharkdp/fd/pull/497",
+      "issue_urls": [
+        "https://github.com/sharkdp/fd/issues/357"
+      ],
+      "query": "Issue #357: `fd -L` omits broken symlinks\n\nIt appears that `fd -L` completely omits any broken symlinks. Instead it should fall back to treating a broken symlink as though `-L` was not specified, which matches the observed `find` behavior.\r\n\r\nExample:\r\n\r\n```\r\n> touch a\r\n> ln -s b c\r\n> ln -s a d\r\n> exa\r\na  c@  d@\r\n> find -L .\r\n.\r\n./a\r\n./c\r\n./d\r\n> fd -L\r\na\r\nd\r\n>\r\n```\r\n\r\nNotice how `fd -L` completely omitted the broken `c` symlink. Continued:\r\n\r\n```\r\n> find -L . -type l\r\n./c\r\n> fd -L -t l\r\n>\r\n```\r\n\r\nNotice how `find` is treating the broken symlink exactly as though `-L` were not specified.\r\n\r\nThis was tested with fd 7.2.0 on macOS 10.14.1 (18B75).",
+      "gold_paths": [
+        "src/fshelper/mod.rs",
+        "src/walk.rs"
+      ],
+      "strata": [
+        "multi_file"
+      ]
+    },
+    {
+      "task_id": "sharkdp__fd-555",
+      "repository": "sharkdp/fd",
+      "base_commit": "ee673c92d375d9e5a6c126480a0383bbe3042b96",
+      "pull_request_url": "https://github.com/sharkdp/fd/pull/555",
+      "issue_urls": [
+        "https://github.com/sharkdp/fd/issues/476"
+      ],
+      "query": "Issue #476: Feature request: limit the number of find result\n\nWhen used with emacs helm, fd process is created after every char inputting. I want to limit the number of the find result, because the extra results have no use and just cost power.\r\n\r\nIf there are too many results (more than 100 for me), I will find again until the results are less than 30. This is my common use(99%).",
+      "gold_paths": [
+        "CHANGELOG.md",
+        "doc/fd.1",
+        "src/app.rs",
+        "src/internal/opts.rs",
+        "src/main.rs",
+        "src/walk.rs"
+      ],
+      "strata": [
+        "docs",
+        "multi_file"
+      ]
+    },
+    {
+      "task_id": "sharkdp__fd-558",
+      "repository": "sharkdp/fd",
+      "base_commit": "e44f2f854084c1e69f334ce1a99188f8b960ed4f",
+      "pull_request_url": "https://github.com/sharkdp/fd/pull/558",
+      "issue_urls": [
+        "https://github.com/sharkdp/fd/issues/295"
+      ],
+      "query": "Issue #295: fd outputs � for filenames containing extended ascii\n\nBit of an edge case, obviously. If you have filenames that are not valid utf-8, fd will output a � rather than preserving the actual byte array. This breaks --exec. Find works as expected, here.",
+      "gold_paths": [
+        "src/exec/input.rs",
+        "src/exec/mod.rs",
+        "src/filesystem.rs",
+        "src/main.rs",
+        "src/options.rs",
+        "src/output.rs"
+      ],
+      "strata": [
+        "multi_file"
+      ]
+    },
+    {
+      "task_id": "sharkdp__fd-569",
+      "repository": "sharkdp/fd",
+      "base_commit": "2bab4a22494e3f10da0b708da7a1eebaa483b727",
+      "pull_request_url": "https://github.com/sharkdp/fd/pull/569",
+      "issue_urls": [
+        "https://github.com/sharkdp/fd/issues/404"
+      ],
+      "query": "Issue #404: Add --min-depth option\n\nWe have `--max-depth` option, but there is no `--min-depth` counterpart. It could be used exactly like it's been used with `find`.",
+      "gold_paths": [
+        "CHANGELOG.md",
+        "doc/fd.1",
+        "src/app.rs",
+        "src/main.rs",
+        "src/options.rs",
+        "src/walk.rs"
+      ],
+      "strata": [
+        "docs",
+        "multi_file"
+      ]
+    },
+    {
+      "task_id": "sharkdp__fd-590",
+      "repository": "sharkdp/fd",
+      "base_commit": "65b65b32be0cb987cf8bbed5fed9f7202deefa06",
+      "pull_request_url": "https://github.com/sharkdp/fd/pull/590",
+      "issue_urls": [
+        "https://github.com/sharkdp/fd/issues/587"
+      ],
+      "query": "Issue #587: Do not exit immediately if one of the search paths is missing\n\n**Describe the bug you encountered:**\r\n```bash\r\n> tree\r\n.\r\n└── real\r\n    ├── bar\r\n    └── foo\r\n> fd . real fake\r\n[fd error]: 'fake' is not a directory\r\n```\r\nMaybe this is as intended, but it would be beneficial to have a flag to allow traversal over dynamic directories.\r\n\r\n**Describe what you expected to happen:**\r\n```bash\r\n> {fd . real; fd . fake}\r\nreal/bar\r\nreal/foo\r\n[fd error]: 'fake' is not a directory.\r\n```\r\n\r\n**What version of `fd` are you using?**\r\nfd 7.3.0\r\n\r\n**Which operating system / distribution are you on?**\r\nLinux 5.3.0-51-generic x86_64\r\nDistributor ID:\tUbuntu\r\nDescription:\tUbuntu 19.10\r\nRelease:\t19.10\r\nCodename:\teoan",
+      "gold_paths": [
+        "CHANGELOG.md",
+        "src/main.rs"
+      ],
+      "strata": [
+        "docs",
+        "single_file"
+      ]
+    },
+    {
+      "task_id": "sharkdp__fd-658",
+      "repository": "sharkdp/fd",
+      "base_commit": "a851570b15bbca91f1f4ef230c6d8939f2459ecc",
+      "pull_request_url": "https://github.com/sharkdp/fd/pull/658",
+      "issue_urls": [
+        "https://github.com/sharkdp/fd/issues/535"
+      ],
+      "query": "Issue #535: `-prune` options\n\nIs it possible to add an option `-prune`, to not explore sub-directories, when the current directory has been matched ? (like `find -prune`)",
+      "gold_paths": [
+        "CHANGELOG.md",
+        "contrib/completion/_fd",
+        "doc/fd.1",
+        "src/app.rs",
+        "src/main.rs",
+        "src/options.rs",
+        "src/walk.rs"
+      ],
+      "strata": [
+        "docs",
+        "multi_file"
+      ]
+    },
+    {
+      "task_id": "sharkdp__fd-866",
+      "repository": "sharkdp/fd",
+      "base_commit": "7b5b3ec47b98984121e2665c7bad5274cb8db796",
+      "pull_request_url": "https://github.com/sharkdp/fd/pull/866",
+      "issue_urls": [
+        "https://github.com/sharkdp/fd/issues/410"
+      ],
+      "query": "Issue #410: -X should batch the number of passed files to the maximum supported by the shell\n\nIt appears that if you run `getconf ARG_MAX` it returns the maximum length that the command string can be.  Possibly include a command to artificially limit the number of arguments as well?\r\n\r\n```\r\n$ fd -IH . -tf -X wc -l\r\n[fd error]: Problem while executing command: Argument list too long (os error 7)\r\n```",
+      "gold_paths": [
+        "CHANGELOG.md",
+        "contrib/completion/_fd",
+        "doc/fd.1",
+        "src/app.rs",
+        "src/config.rs",
+        "src/exec/job.rs",
+        "src/main.rs",
+        "src/walk.rs"
+      ],
+      "strata": [
+        "docs",
+        "multi_file"
+      ]
+    },
+    {
+      "task_id": "sharkdp__fd-986",
+      "repository": "sharkdp/fd",
+      "base_commit": "3e201de9b06e4587781eaf4fe7e755d4f9d8c6df",
+      "pull_request_url": "https://github.com/sharkdp/fd/pull/986",
+      "issue_urls": [
+        "https://github.com/sharkdp/fd/issues/840"
+      ],
+      "query": "Issue #840: Make `-u` idempotent (always search all files/dirs)\n\n`fd -u` is an alias for `fd -I`and `fd -uu`is an alias for `fd -IH`. The former is unnecessary given that it's an alias to another one-letter flag (I imagine it's there for historical reasons?) and the latter is cumbersome if someone wanted to use the long form (`--unrestricted`). This setup also makes the behavior of the flag ambiguous if new default filters were added in the future. In that case, would I disable all filters with `-uu` or would I need to use `-uuu`?\r\n\r\nGiven the project's focus on ergonomics and usability, I'd suggest to make `-u` always search all files and to deprecate `-uu`. This would be the equivalent of `ls -a`, giving the user the guarantee that no filters will be applied by default. The main cons of this suggestion is that it's a breaking change and a subtle one: the command would continue to work with `-u` but could return a different set of results.",
+      "gold_paths": [
+        "CHANGELOG.md",
+        "doc/fd.1",
+        "src/app.rs",
+        "src/main.rs"
+      ],
+      "strata": [
+        "docs",
+        "multi_file"
+      ]
+    },
+    {
+      "task_id": "tokio-rs__bytes-543",
+      "repository": "tokio-rs/bytes",
+      "base_commit": "f514bd38dac85695e9053d990b251643e9e4ef92",
+      "pull_request_url": "https://github.com/tokio-rs/bytes/pull/543",
+      "issue_urls": [
+        "https://github.com/tokio-rs/bytes/issues/427"
+      ],
+      "query": "Issue #427: Conversion from Bytes to Vec<u8>?\n\nAccording to this thread https://github.com/tokio-rs/bytes/pull/151/commits/824a986fec988eaa7f9313838a01c7ff6d0e85bb conversion from `Bytes` to `Vec<u8>` has ever existed but not found today. Is it deleted? but what reason? Is there some workaround today?\r\n\r\nI want to use `Bytes` entirely in my [library](https://github.com/akiradeveloper/lol). It is a Raft library using gRPC. To send RPC I need to make `Vec<u8>` as payload (I hope prost generates code using `Bytes` instead of `Vec<u8>` though), if there is no cost to extract `Vec<u8>` from `Bytes` when refcnt=1 that would push me forward to fully depend on `Bytes`.",
+      "gold_paths": [
+        "src/bytes_mut.rs"
+      ],
+      "strata": [
+        "single_file"
+      ]
+    },
+    {
+      "task_id": "tokio-rs__bytes-547",
+      "repository": "tokio-rs/bytes",
+      "base_commit": "068ed41bc02c21fe0a0a4d8e95af8a4668276f5d",
+      "pull_request_url": "https://github.com/tokio-rs/bytes/pull/547",
+      "issue_urls": [
+        "https://github.com/tokio-rs/bytes/issues/427"
+      ],
+      "query": "Issue #427: Conversion from Bytes to Vec<u8>?\n\nAccording to this thread https://github.com/tokio-rs/bytes/pull/151/commits/824a986fec988eaa7f9313838a01c7ff6d0e85bb conversion from `Bytes` to `Vec<u8>` has ever existed but not found today. Is it deleted? but what reason? Is there some workaround today?\r\n\r\nI want to use `Bytes` entirely in my [library](https://github.com/akiradeveloper/lol). It is a Raft library using gRPC. To send RPC I need to make `Vec<u8>` as payload (I hope prost generates code using `Bytes` instead of `Vec<u8>` though), if there is no cost to extract `Vec<u8>` from `Bytes` when refcnt=1 that would push me forward to fully depend on `Bytes`.",
+      "gold_paths": [
+        "src/bytes.rs",
+        "src/bytes_mut.rs"
+      ],
+      "strata": [
+        "multi_file"
+      ]
+    },
+    {
+      "task_id": "tokio-rs__bytes-643",
+      "repository": "tokio-rs/bytes",
+      "base_commit": "09214ba51bdace6f6cb91740cee9514fc08d55ce",
+      "pull_request_url": "https://github.com/tokio-rs/bytes/pull/643",
+      "issue_urls": [
+        "https://github.com/tokio-rs/bytes/issues/533"
+      ],
+      "query": "Issue #533: Add a way to tell if `Bytes` is unique\n\nI would like to be able to tell if a `Bytes` object is the unique reference to the underlying data. The usecase is a cache, where I want to be able to evict an object from the cache only if it is not used elsewhere — otherwise, removing it from the cache would not free up any memory, and if the object was requested again later, it would have to be fetched (in my case, thru a network request), and duplicated in memory if the original copy is still around.",
+      "gold_paths": [
+        "src/bytes.rs",
+        "src/bytes_mut.rs"
+      ],
+      "strata": [
+        "multi_file"
+      ]
+    },
+    {
+      "task_id": "tokio-rs__bytes-721",
+      "repository": "tokio-rs/bytes",
+      "base_commit": "9965a04b5684079bb614addd750340ffc165a9f5",
+      "pull_request_url": "https://github.com/tokio-rs/bytes/pull/721",
+      "issue_urls": [
+        "https://github.com/tokio-rs/bytes/issues/709"
+      ],
+      "query": "Issue #709: Consider replacing Bytes::make_mut by impl From<Bytes> for BytesMut\n\n`Bytes::make_mut` is a very good addition to the API but I think it would be better if it was instead exposed as `<BytesMut as From<Bytes>>::from`. Could this be done before the next bytes version is released? `Bytes::make_mut` isn't released yet.",
+      "gold_paths": [
+        "CHANGELOG.md",
+        "Cargo.toml",
+        "src/bytes_mut.rs"
+      ],
+      "strata": [
+        "docs",
+        "single_file"
+      ]
+    },
+    {
+      "task_id": "tokio-rs__tracing-1045",
+      "repository": "tokio-rs/tracing",
+      "base_commit": "0dc8ef2da97f605689fff17f6c38b69e105a5281",
+      "pull_request_url": "https://github.com/tokio-rs/tracing/pull/1045",
+      "issue_urls": [
+        "https://github.com/tokio-rs/tracing/issues/455"
+      ],
+      "query": "Issue #455: Consistency between various *default methods\n\n## Feature Request\r\n\r\n- `tracing::dispatcher::set_default` takes `&Dispatch`\r\n- `tracing::dispatcher::set_global_default` takes `Dispatch`\r\n- `tracing::dispatcher::with_default` takes `&Dispatch`\r\n\r\nThese should all take one or the other. `&Dispatch` is definitely more ergonomic (and we clone internally), `Dispatch` saves us a clone in certain cases. Either way, we should stick with one.",
+      "gold_paths": [
+        "tracing-core/src/dispatcher.rs",
+        "tracing-subscriber/src/fmt/mod.rs",
+        "tracing-subscriber/src/util.rs",
+        "tracing/src/dispatcher.rs",
+        "tracing/src/subscriber.rs"
+      ],
+      "strata": [
+        "multi_file"
+      ]
+    },
+    {
+      "task_id": "tokio-rs__tracing-1236",
+      "repository": "tokio-rs/tracing",
+      "base_commit": "4609f22aff1ad88b81e749e2536761d6ee364d1f",
+      "pull_request_url": "https://github.com/tokio-rs/tracing/pull/1236",
+      "issue_urls": [
+        "https://github.com/tokio-rs/tracing/issues/1227"
+      ],
+      "query": "Issue #1227: impl Trait not allowed after updating tracing-attributes:0.1.12\n\n## Bug Report\r\n\r\nHey :wave: thanks for taking the time to look at the following issue :blush: \r\n\r\n### Version\r\n\r\nThe versions are:\r\n`tracing = 0.1.23`\r\n`tracing-attributes = 0.1.12`\r\n`tracing-core = 0.1.17`\r\n\r\nHere's the [`Cargo.lock`](https://github.com/radicle-dev/tracing-bug/blob/master/Cargo.lock) of the reproducible.\r\n\r\n### Platform\r\n\r\n`Linux haptop 5.10.0-rc6 #1-NixOS SMP Sun Nov 29 23:50:50 UTC 2020 x86_64 GNU/Linux`\r\n\r\n### Description\r\n\r\nWe're using a combination of `tracing::instrument` while also returning a trait object, i.e. `impl`. When this combined with `Result` and using `err` in `tracing::instrument` then we get the following compiler error:\r\n```\r\nerror[E0562]: `impl Trait` not allowed outside of function and inherent method return types\r\n  --> src/main.rs:22:30\r\n   |\r\n22 |     fn test(&self) -> Result<impl Iterator<Item = u32>, Error> {\r\n   |                              ^^^^^^^^^^^^^^^^^^^^^^^^^\r\n```\r\n\r\nThis was working before and it seems that an update of `tracing-attributes` caused the code not to compile. It's probably worth noting that this isn't an issue without the `Result` and `err` pragma.\r\n\r\nHere's a minimal example of a project not compiling https://github.com/radicle-dev/tracing-bug. If you switch to the `works` branch, https://github.com/radicle-dev/tracing-bug/tree/works, then you can see that using `tracing-attributes = \"=0.1.11\"` allows the code to compile again. \r\n\r\nIf there's any more detail that would be helpful, please let me know :v: Thanks again!",
+      "gold_paths": [
+        "tracing-attributes/src/lib.rs"
+      ],
+      "strata": [
+        "single_file"
+      ]
+    },
+    {
+      "task_id": "tokio-rs__tracing-1252",
+      "repository": "tokio-rs/tracing",
+      "base_commit": "d8a46edafd0a51ee20e1d0e38e42274c7ca270ee",
+      "pull_request_url": "https://github.com/tokio-rs/tracing/pull/1252",
+      "issue_urls": [
+        "https://github.com/tokio-rs/tracing/issues/79"
+      ],
+      "query": "Issue #79: trace: Non-contextual span enter/leave\n\nI am currently instrumenting [`tokio-tower`](https://github.com/tower-rs/tokio-tower), and am running into a use-case that I don't think `tokio-trace` really supports. I want to trace the full path of a given request through the system, so the request is given its own `Span`. That `Span` should be entered once when the request is first issued, and not be left again until the request eventually resolves, potentially much later and in some other context.\r\n\r\nMore concretely, the flow looks a little like this:\r\n\r\n - User wants to issue a request, and passes it to the client library.\r\n - The library creates a `oneshot` channel tx/rx pair and a `Span`.\r\n - The library enters the `Span`.\r\n - The library sends all these three over a channel to a spawned worker.\r\n - The worker does a bunch of asynchronous work, including handling other requests.\r\n   As part of doing so, it also emits events related to each request's `Span` (if any).\r\n - Eventually, the request finishes, and a response is sent on the `oneshot` channel.\r\n - The library emits a final event for the request's `Span` marking its completion, and then leaves the `Span`.\r\n\r\n#1109 is need to allow the worker to explicitly log events as part of a request's `Span`, since it is not executing \"in the context of\" any given `Span`. Beyond that however, there is no way to have the `Span::enter` and `Span::leave` as disjoint as this flow requires. `Span::in_scope` immediately leaves the span's scope, and `Span::enter` returns a guard that is tied to the lifetime of the `Span`.\r\n\r\nThere are a couple of options here as far as I can see:\r\n\r\n - Make `Span::enter` return an owned guard that increments the ref count of the `Span`. This has the upside of leaving the API simple, but increases the cost of `Span::enter` for everyone, even when it is not necessary.\r\n - Add `Span::enter_owned` (under some other name probably) alongside `Span::enter`, and have that return an owned guard which increments the ref count. This still ensures that the `Span` is entered and left correctly and isolates the cost to when it is needed, but complicates the API.\r\n - Add `Span::emit_enter` and `Span::emit_leave` which emit the `Span`'s \"enter\" and \"leave\" events without returning a guard. This API can be mis-used so that multiple enter/leaves are emitted, but would be more efficient than incrementing the ref count for a guard.\r\n - Add `Span::guard` which consumes the `Span` and returns an owned guard. This is probably the nicest API, as it cannot be mis-used, doesn't increment the ref count, and adds only a single API method.",
+      "gold_paths": [
+        "tracing/src/span.rs"
+      ],
+      "strata": [
+        "single_file"
+      ]
+    },
+    {
+      "task_id": "tokio-rs__tracing-1291",
+      "repository": "tokio-rs/tracing",
+      "base_commit": "4ad1e62a2dd9f3e97a06ead14285993a9df99ea5",
+      "pull_request_url": "https://github.com/tokio-rs/tracing/pull/1291",
+      "issue_urls": [
+        "https://github.com/tokio-rs/tracing/issues/1219"
+      ],
+      "query": "Issue #1219: #[instrument] - Future-proofing async-trait support in tracing-attributes\n\nNot a bug **yet**, but `async-trait` is working towards changing the way they wrap an async function in a trait impl (see https://github.com/dtolnay/async-trait/pull/143 for more details).\r\nMore specifically, they are moving away from a design where they were wrapping the insides of async function into an async function nested inside a \"classical\" function, and returning the async function, boxing it along the way. Because some code is probably much clearer than anything I can say, this means that the impl of the following code will be translated from:\r\n```rust\r\n#[async_trait]\r\npub trait FakeTrait {\r\n    async fn foo(&mut self);\r\n}\r\n\r\nstruct Impl;\r\n\r\n#[async_trait]\r\nimpl FakeTrait for Impl {\r\n    async fn foo(&mut self) {\r\n    }\r\n}\r\n```\r\nto something like:\r\n```rust\r\nimpl FakeTrait for Impl {\r\n    fn foo(&mut self) -> Box<Pin<dyn Future<Output = ()>>> {\r\n      async fn _foo(_self: &mut Self) {}\r\n      Box::pin(_foo(self))\r\n    }\r\n}\r\n```\r\nIf it can help to demangle my shoddy explanations above, the support for accepting this kind of expressions was added in #711.\r\n\r\nThe new version would (from what I understand, please correct me if I'm mistaken !) translate the previous code as:\r\n```rust\r\nimpl FakeTrait for Impl {\r\n    fn foo(&mut self) -> Box<Pin<dyn Future<Output = ()>>> {\r\n      Box::pin(async move {})\r\n    }\r\n}\r\n```\r\n\r\nWhile we could support this code in the same fashion as we support the current version of async-trait, I fear this might lead to some confusion if a user deliberately want to instrument a function returning a future and end up instrumented the future instead. Not quite sure what to do here. Maybe we have to consider adding an argument to the `#[instrument]` macro that would  opt-in to instrument the returned closure ?\r\nIt could be something like:\r\n```rust\r\n#[async_trait]\r\nimpl FakeTrait for Impl {\r\n   #[instrument] // instrument the outer function (foo)\r\n    async fn foo(&mut self) {\r\n    }\r\n}\r\n\r\n#[async_trait]\r\nimpl FakeTrait for Impl {\r\n   #[instrument(instrument_return_future)] // instrument the return (async move {}) instead of foo (the wrapper)\r\n    async fn foo(&mut self) {\r\n    }\r\n}\r\n```\r\n\r\nBut that's just some thoughts in the wind :)\r\nAny opinion ?",
+      "gold_paths": [
+        "tracing-attributes/Cargo.toml",
+        "tracing-attributes/src/lib.rs"
+      ],
+      "strata": [
+        "single_file"
+      ]
+    },
+    {
+      "task_id": "tokio-rs__tracing-1983",
+      "repository": "tokio-rs/tracing",
+      "base_commit": "df9666bdeb8da3e120af15e3c86f4655cb6b29de",
+      "pull_request_url": "https://github.com/tokio-rs/tracing/pull/1983",
+      "issue_urls": [
+        "https://github.com/tokio-rs/tracing/issues/1868"
+      ],
+      "query": "Issue #1868: `EnvFilter` does not implement `Filter`\n\n## Bug Report\r\n\r\n### Version\r\n\r\ntracing-subscriber v0.3.7\r\n\r\n### Crates\r\n\r\ntracing-subscriber\r\n\r\n### Description\r\n\r\n`tracing_subscriber::layer::Filter` is implemented for most various filter-like things I can think of, including `LevelFilter`, `Targets`, `FilterFn`, `DynFilterFn`, and the new combinators. But what is notably missing from this list is `EnvFilter`. I can apply a filter on top of `EnvFilter` using `<EnvFilter as Layer>::with_filter()`, but I can't apply an `EnvFilter` on top of an existing filter. This is a weird limitation and feels like a simple oversight.",
+      "gold_paths": [
+        "tracing-subscriber/Cargo.toml",
+        "tracing-subscriber/src/filter/env/mod.rs"
+      ],
+      "strata": [
+        "single_file"
+      ]
+    },
+    {
+      "task_id": "tokio-rs__tracing-2008",
+      "repository": "tokio-rs/tracing",
+      "base_commit": "201d21ac034f6121c4495dfa96acc18622f913e4",
+      "pull_request_url": "https://github.com/tokio-rs/tracing/pull/2008",
+      "issue_urls": [
+        "https://github.com/tokio-rs/tracing/issues/2007"
+      ],
+      "query": "Issue #2007: It is impossible to dis-/en- able event processing based on event field contents in tracing_subsriber::Subsribe\n\nThis means it is impossible to implement features like e.g. [env_logger's regex log message filtering](https://docs.rs/env_logger/latest/env_logger/#filtering-results) in a separate `Subscribe` layer; it must be implemented in each and every layer which processes `Subscribe::on_event`.\r\n\r\n## Feature Request\r\n\r\nAllow `Subscribe` layers in a `Layered` `Collect`or to determine if lower layers should receive the `on_event` callback.\r\n\r\n### Crates\r\n\r\nThis effects exclusively `tracing_subscriber`. The most straightforward implementation is a breaking change.\r\n\r\n### Motivation\r\n\r\nI'm working on an initiative ([tracing-filter](https://github.com/CAD97/tracing-filter)) to provide an alternative to `EnvFilter` which offers a more principled/structured way of doing tracing event filtering. Filtering on event field contents is a natural ability to have, and is required for feature parity with env_logger (transparent compatibility with which is a goal for tracing-filter, and not provided by `EnvFilter`, as it simply (at best) errors on `/filter` directives).\r\n\r\n### Proposal\r\n\r\nChange the signature of `Subscribe::on_event` to\r\n\r\n> ```rust\r\n> fn Subscribe::<C: Collect>::on_event(&self, event: &Event<'_>, ctx: Context<'_, C>) -> std::ops::ControlFlow<()>;\r\n> ```\r\n\r\nCall `on_event` starting from the top layer. Similar to how `Subscribe::enabled` is handled, if `on_event` returns\r\n\r\n- `ControlFlow::Continue`, continue and call the next layer's `on_event`.\r\n- `ControlFlow::Break`, stop calling `on_event`.\r\n\r\n#### Drawbacks\r\n\r\n- A slight complexity increase.\r\n- Breaking change.\r\n  - Mitigable with making this a new function defaulted to call the old one, for a complexity increase.\r\n  - Mitigable by bundling with tracing_core 0.2.\r\n- MSRV 1.55.0.\r\n- Unknown unknowns.\r\n\r\n### Alternatives\r\n\r\n- Status quo; just don't allow layered filtering based on the contents of an event, and only filter on events' `Metadata`.\r\n- Add a separate `Subscribe::event_enabled` rather than adding this functionality to `on_event`.\r\n  - Drawback: potential duplication of logic between `event_enabled` and `on_event`.\r\n- Go even further: `Subscribe::on_new_span`, `on_record`, `on_follows_from`, `on_event`, `on_enter`, `on_exit`, `on_close`, and `on_id_change` could all theoretically return `ControlFlow` and control whether lower layers see these callbacks. The author of this issue has not considered the ramifications of doing so, beyond that of `on_event`.\r\n  - Of these, `on_new_span` and `on_record` seem the most promising; `on_enter`/`exit`/`close` seem potentially problematic; `on_follows_from` and `on_id_change` very much so.",
+      "gold_paths": [
+        "tracing-core/src/collect.rs",
+        "tracing-core/src/dispatch.rs",
+        "tracing-subscriber/src/fmt/mod.rs",
+        "tracing-subscriber/src/reload.rs",
+        "tracing-subscriber/src/subscribe/layered.rs",
+        "tracing-subscriber/src/subscribe/mod.rs"
+      ],
+      "strata": [
+        "multi_file"
+      ]
+    },
+    {
+      "task_id": "tokio-rs__tracing-2090",
+      "repository": "tokio-rs/tracing",
+      "base_commit": "465f10adc1b744c2e7446ebe2a6f49d5f408df0f",
+      "pull_request_url": "https://github.com/tokio-rs/tracing/pull/2090",
+      "issue_urls": [
+        "https://github.com/tokio-rs/tracing/issues/1831"
+      ],
+      "query": "Issue #1831: `#[instrument]` on a fn returning `Pin<Box<dyn Future>>` leads to bogus `unused_braces` lint\n\n## Bug Report\r\n\r\n### Version\r\n\r\n0.1.29\r\n\r\n### Description\r\n\r\nWhen using a fn that returns a `Pin<Box<dyn Future>>` and uses an `async move` block, I get a bogus `unused_braces` lint.\r\n\r\n```rust\r\nuse std::future::Future;\r\nuse std::pin::Pin;\r\n\r\n#[tracing::instrument]\r\npub fn instumented_fn() -> Pin<Box<dyn Future<Output = ()>>> {\r\n    Box::pin(async move { () })\r\n}\r\n```\r\n\r\nThe lint is bogus and the suggestion would yield invalid code:\r\n\r\n```\r\n\r\nwarning: unnecessary braces around block return value\r\n  --> src/main.rs:50:25\r\n   |\r\n50 |     Box::pin(async move { () })\r\n   |                         ^^  ^^\r\n   |\r\n   = note: `#[warn(unused_braces)]` on by default\r\nhelp: remove these braces\r\n   |\r\n50 -     Box::pin(async move { () })\r\n50 +     Box::pin(async move ())\r\n   | \r\n\r\n```\r\n\r\nIn our original code we had something along the lines of `Box::pin(async move { foo.await.map_err(…)? })`.",
+      "gold_paths": [
+        "tracing-attributes/src/expand.rs"
+      ],
+      "strata": [
+        "single_file"
+      ]
+    },
+    {
+      "task_id": "tokio-rs__tracing-2335",
+      "repository": "tokio-rs/tracing",
+      "base_commit": "330dacfa71c9ad664bbb73f6898aaaa5caa70fb6",
+      "pull_request_url": "https://github.com/tokio-rs/tracing/pull/2335",
+      "issue_urls": [
+        "https://github.com/tokio-rs/tracing/issues/2330"
+      ],
+      "query": "Issue #2330: Configurable log level for `#[instrument(err)]`\n\n## Feature Request\r\n\r\nI'd like to be able to specify the log level that `Err` returns are printed at. \r\n\r\n### Crates\r\n\r\n`tracing::instrument`\r\n\r\n### Motivation\r\n\r\nCurrently it's hardcoded as `error`, but I have some functions that I'd like to instrument where returning an error is not especially unusual (think of for instance \"is the user logged in yet?\": any error eventually gets folded into \"no, the user is not logged in\"). In such cases, I'd like to be able to lower the level to WARN or INFO or even DEBUG.\r\n\r\n### Proposal\r\n\r\nHow about an additional attribute `err_level`?\r\n\r\n```rust\r\n#[instrument(level=\"debug\", ret, err, err_level=\"info\")]\r\nfn my_fun() -> Result<int> { Ok(42) }\r\n```\r\n\r\n### Alternatives\r\n\r\nI could avoid using the instrument macro and annotate every single caller with an event, but that's not really the spirit of the crate :)",
+      "gold_paths": [
+        "tracing-attributes/src/attr.rs",
+        "tracing-attributes/src/expand.rs",
+        "tracing-attributes/src/lib.rs"
+      ],
+      "strata": [
+        "multi_file"
+      ]
+    },
+    {
+      "task_id": "tokio-rs__tracing-2883",
+      "repository": "tokio-rs/tracing",
+      "base_commit": "0e3577f6f3995b92accee21e0737c25ef0f1953c",
+      "pull_request_url": "https://github.com/tokio-rs/tracing/pull/2883",
+      "issue_urls": [
+        "https://github.com/tokio-rs/tracing/issues/2748"
+      ],
+      "query": "Issue #2748: string literal field names don't compile for `level!` event macros\n\n## Bug Report\r\n\r\n\r\n### Version\r\n\r\n```\r\ntracing 0.1.37\r\n```\r\n\r\n### Platform\r\n\r\nAny\r\n\r\n### Crates\r\n\r\n`tracing`\r\n\r\n### Description\r\n\r\nTracing's macros support string literals as field names. In the documentation, we give an example with a span:\r\n\r\n> Fields with names that are not Rust identifiers, or with names that are Rust reserved words,\r\n> may be created using quoted string literals. However, this may not be used with the local\r\n> variable shorthand.\r\n> ```rust\r\n> // records an event with fields whose names are not Rust identifiers\r\n> //  - \"guid:x-request-id\", containing a `:`, with the value \"abcdef\"\r\n> //  - \"type\", which is a reserved word, with the value \"request\"\r\n> span!(Level::TRACE, \"api\", \"guid:x-request-id\" = \"abcdef\", \"type\" = \"request\");\r\n> ```\r\n\r\nThis form works when used with the `span!` and `event!` macros. However, when used with the level event macros (e.g. `info!`, `debug!`, and friends), the string literal form doesn't compile --- the macro appears to interpret this as format arguments, rather than as fields. For example:\r\n```rust\r\nuse tracing::{self, Level}; // 0.1.37\r\n\r\nfn main() {\r\n    let foo = \"lol\";\r\n    // this compiles\r\n    tracing::span!(Level::TRACE, \"api\", \"guid:x-request-id\" = ?foo);\r\n    \r\n    // this compiles\r\n    tracing::trace_span!(\"api\", \"guid:x-request-id\" = ?foo);\r\n    \r\n    // this compiles\r\n    tracing::event!(Level::TRACE, \"guid:x-request-id\" = ?foo);\r\n    \r\n    // this doesn't compile\r\n    tracing::trace!(\"guid:x-request-id\" = ?foo)\r\n}\r\n```\r\n([playground](https://play.rust-lang.org/?version=stable&mode=debug&edition=2021&gist=0e020beed65ad302f86aceb0d895798d))\r\n\r\nWe should fix this.\r\n\r\nAlso, it appears that the `macros.rs` integration test doesn't contain any tests for this form: https://github.com/tokio-rs/tracing/blob/99e0377a6c48dd88b06ed2ae0259c62d8312c58d/tracing/tests/macros.rs\r\n\r\nThis is probably why it only works in some cases. :upside_down_face:",
+      "gold_paths": [
+        "tracing/src/macros.rs"
+      ],
+      "strata": [
+        "single_file"
+      ]
+    }
+  ]
+}

@@ -35,6 +35,8 @@ jobs:
         run: spec/validate.sh
       - name: Validate ECEB-0.1
         run: scripts/eceb-conformance.sh
+      - name: Replay public ECEB study
+        run: scripts/eceb-study-check.sh
       - name: Build documentation
         run: cargo doc --all-features --no-deps --locked
       - name: Package

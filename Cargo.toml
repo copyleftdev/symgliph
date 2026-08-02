@@ -4,15 +4,15 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 default-run = "symgliph"
-description = "Compile a corpus into a verifiable semantic glyph artifact"
+description = "Research protocol and context compiler for source-verifiable AI context"
 authors = ["copyleftdev"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/copyleftdev/symgliph"
 homepage = "https://symgliph.org/"
 documentation = "https://docs.rs/symgliph"
 readme = "README.md"
-keywords = ["corpus", "merkle", "visualization", "provenance"]
-categories = ["data-structures", "visualization"]
+keywords = ["ai", "context-engineering", "provenance", "retrieval", "rust"]
+categories = ["development-tools", "data-structures"]
 exclude = [
     "/.github/**",
     "/.impeccable.md",
@@ -67,6 +67,11 @@ required-features = ["openrouter"]
 name = "symgliph-golden"
 path = "src/bin/symgliph-golden.rs"
 required-features = ["golden"]
+
+[[bin]]
+name = "symgliph-eceb-study"
+path = "src/bin/symgliph-eceb-study.rs"
+required-features = ["openrouter"]
 
 [lints.rust]
 unsafe_code = "forbid"

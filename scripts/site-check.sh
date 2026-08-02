@@ -23,7 +23,7 @@ for target in \
   "https://github.com/copyleftdev/symgliph" \
   "spec/symgliph-context-glyph-v0.1.md" \
   "spec/ECEB-0.1.md" \
-  "https://huggingface.co/datasets/codetestcode/semantic-routing-gold"; do
+  "https://github.com/copyleftdev/symgliph/blob/main/docs/eceb-multiswe-study.md"; do
   rg --fixed-strings "$target" "$site_root/index.html" >/dev/null || {
     echo "error: missing public target $target" >&2
     exit 1
@@ -36,6 +36,19 @@ rg --fixed-strings ':focus-visible' "$site_root/styles.css" >/dev/null
 rg --fixed-strings 'viewport-fit=cover' "$site_root/index.html" >/dev/null
 rg --fixed-strings 'https://symgliph.org/' "$site_root/index.html" >/dev/null
 rg --fixed-strings 'data-hero-replay' "$site_root/index.html" >/dev/null
+rg --fixed-strings 'Source-verifiable' "$site_root/index.html" >/dev/null
+rg --fixed-strings 'Context and Glyph are sibling profiles' "$site_root/index.html" >/dev/null
+
+for rejected_claim in \
+  "Keep the truth" \
+  "the exact context an AI needs" \
+  "only the evidence a question needs" \
+  "turn an arbitrary corpus"; do
+  if rg --fixed-strings "$rejected_claim" "$site_root/index.html"; then
+    echo "error: unsupported public claim: $rejected_claim" >&2
+    exit 1
+  fi
+done
 
 if rg -n 'background-clip[[:space:]]*:[[:space:]]*text|-webkit-background-clip[[:space:]]*:[[:space:]]*text' "$site_root/styles.css"; then
   echo "error: gradient text is forbidden by the design contract" >&2

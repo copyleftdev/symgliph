@@ -19,6 +19,17 @@ conformance are different claims:
 scripts/eceb-conformance.sh
 ```
 
+The non-normative comparative study profile has separate suite, run, and report
+schemas under [`schema/`](schema/) and a public 30-task replay gate:
+
+```console
+scripts/eceb-study-check.sh
+```
+
+See [`docs/eceb-multiswe-study.md`](../docs/eceb-multiswe-study.md) for the
+methodology and claim boundary. These artifacts extend ECEB measurement; they
+do not change the normative ECEB-0.1 protocol.
+
 Run the complete local conformance gate from the repository root:
 
 ```console

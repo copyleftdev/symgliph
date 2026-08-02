@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#f7f3e9">
     <meta
       name="description"
-      content="Symgliph compiles a corpus into a verified semantic address space, a deterministic visual glyph, and token-budgeted AI context."
+      content="Symgliph is an experimental protocol and Rust context compiler for source-verifiable AI context under explicit token budgets."
     >
-    <meta property="og:title" content="Symgliph — Compress the attention. Keep the truth.">
+    <meta property="og:title" content="Symgliph — Bound the context. Verify the source.">
     <meta
       property="og:description"
       content="Read the SCGP-0.1 draft protocol and inspect its Rust reference implementation."
@@ -16,7 +16,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://symgliph.org/">
     <meta name="twitter:card" content="summary">
-    <title>Symgliph — Verified context, compiled</title>
+    <title>Symgliph — Source-verifiable context, compiled</title>
     <link rel="canonical" href="https://symgliph.org/">
     <link rel="icon" href="./glyph-mark.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,9 +41,9 @@
         <span>symgliph</span>
       </a>
       <nav aria-label="Primary navigation">
-        <a href="#mechanism">Mechanism</a>
-        <a href="#evidence">Evidence</a>
         <a href="#protocol">Protocol</a>
+        <a href="#mechanism">Compiler</a>
+        <a href="#evidence">Evidence</a>
       </nav>
       <a
         class="header-source"
@@ -59,16 +59,13 @@
     <main id="main-content">
       <section class="hero" id="top">
         <div class="hero-copy">
-          <p class="eyebrow" data-reveal style="--delay: 80ms">
-            SCGP—0.1 <span>Draft protocol</span>
-          </p>
           <h1 data-reveal style="--delay: 150ms">
-            Compress the <em>attention.</em><br>Keep the truth.
+            Source-verifiable<br><em>context, compiled.</em>
           </h1>
           <p class="hero-lede" data-reveal style="--delay: 230ms">
-            Symgliph compiles a corpus into a verifiable identity, a semantic
-            address space, and the exact context an AI needs—under a hard token
-            budget.
+            Symgliph gives a corpus a deterministic identity, selects candidate
+            source evidence, and emits ordinary text under an explicit model-token
+            budget. Every included excerpt is verified before it reaches a model.
           </p>
           <div class="hero-actions" data-reveal style="--delay: 310ms">
             <a
@@ -77,11 +74,11 @@
               target="_blank"
               rel="noreferrer"
             >
-              Read the specification
+              Read the research protocol
               <span aria-hidden="true">↗</span>
             </a>
-            <a class="button button-quiet" href="#mechanism">
-              See how it compiles
+            <a class="button button-quiet" href="#evidence">
+              Inspect the public study
               <span aria-hidden="true">↓</span>
             </a>
           </div>
@@ -132,46 +129,80 @@
         </div>
 
         <div class="hero-proof" data-reveal style="--delay: 390ms">
-          <p><span>Measured pilot</span> Fabric blind discovery · 18 model comparisons</p>
+          <p><span>Measured, not generalized</span> 30 Rust tasks · one localizer · one response per arm</p>
           <div class="proof-stat">
-            <strong>85.86%</strong>
-            <span>fewer input tokens</span>
+            <strong>97.58%</strong>
+            <span>fewer prompt tokens</span>
           </div>
           <div class="proof-stat">
-            <strong>18 / 18</strong>
-            <span>correct selections</span>
+            <strong>−11.56 pp</strong>
+            <span>fix-path recall tradeoff</span>
           </div>
           <a href="#evidence">Read the scope <span aria-hidden="true">↓</span></a>
         </div>
       </section>
 
       <section class="definition" aria-labelledby="definition-title">
-        <p class="section-index">00 / Definition</p>
+        <p class="section-index">Claim boundary</p>
         <h2 id="definition-title">
-          Not a summary.<br>A verified address space.
+          Verification has<br>a precise boundary.
         </h2>
         <div class="definition-body">
           <p>
-            The glyph carries identity and structure. The manifest preserves the
-            routes back to exact bytes. Retrieval expands only the evidence a
-            question needs, then verifies every source range before it reaches a
-            model.
+            Retrieval predicts which evidence may help. Verification proves that
+            every selected excerpt matches the indexed source. Symgliph guarantees
+            identity, provenance, and budget compliance—not relevance, completeness,
+            or answer correctness.
           </p>
-          <div class="equation" role="img" aria-label="Context object equals vertices, edges, root, invariants, provenance, and glyph">
-            <span>C</span>
-            <b>=</b>
-            <span>(V, E, ρ, σ, π, Γ)</span>
+          <div class="equation" role="img" aria-label="Query becomes candidate evidence, verified excerpts, and a bounded prompt">
+            <span>query</span>
+            <b>→</b>
+            <span>candidates → verified excerpts → bounded prompt</span>
           </div>
         </div>
       </section>
 
+      <section class="protocol" id="protocol" aria-labelledby="protocol-title">
+        <div class="protocol-heading">
+          <p class="section-index">Research protocol</p>
+          <h2 id="protocol-title">Four capabilities.<br>One deterministic core.</h2>
+          <p>
+            SCGP separates protocol guarantees from empirical performance.
+            Context and Glyph are sibling profiles: model-facing context does not
+            depend on SVG rendering.
+          </p>
+        </div>
+        <ol class="class-stack">
+          <li>
+            <span class="class-letter">I</span>
+            <div><strong>Identity</strong><p>Canonical files, corpus root, manifest, verification.</p></div>
+            <code>required</code>
+          </li>
+          <li>
+            <span class="class-letter">S</span>
+            <div><strong>Semantics</strong><p>Versioned analyzers, nodes, references, and semantic root.</p></div>
+            <code>extends I</code>
+          </li>
+          <li>
+            <span class="class-letter">C</span>
+            <div><strong>Context</strong><p>Source-verifiable text packets under a declared token budget.</p></div>
+            <code>extends S</code>
+          </li>
+          <li>
+            <span class="class-letter">G</span>
+            <div><strong>Optional glyph</strong><p>Deterministic SVG fingerprint of corpus and semantic identity.</p></div>
+            <code>extends S</code>
+          </li>
+        </ol>
+      </section>
+
       <section class="mechanism" id="mechanism" aria-labelledby="mechanism-title">
         <div class="mechanism-intro">
-          <p class="section-index">01 / Mechanism</p>
-          <h2 id="mechanism-title">Watch context become addressable.</h2>
+          <p class="section-index">Context compiler</p>
+          <h2 id="mechanism-title">From corpus to bounded prompt.</h2>
           <p>
-            Five deterministic stages turn an arbitrary corpus into evidence an
-            ordinary model can consume. Scroll through the compilation.
+            Four stages index supported structure, select candidate evidence, and
+            emit source-backed text that an ordinary model can consume.
           </p>
         </div>
 
@@ -179,11 +210,11 @@
           <div class="kinetic-frame" data-stage="0">
             <div class="frame-head">
               <span>Compilation frame</span>
-              <span class="frame-stage-number">01 / 05</span>
+              <span class="frame-stage-number">01 / 04</span>
             </div>
             <svg viewBox="0 0 640 640" role="img" aria-labelledby="frame-title frame-desc">
               <title id="frame-title">Symgliph compilation stages</title>
-              <desc id="frame-desc">Source records become a semantic graph, verified roots, a context packet, and a visual glyph.</desc>
+              <desc id="frame-desc">Source records become an analyzer-versioned graph, verified roots, and a bounded context packet.</desc>
               <g class="frame-raw">
                 <path d="M88 128h224M88 164h310M88 200h164M88 236h276M88 272h194" />
                 <path d="M352 364h200M286 400h266M384 436h168M318 472h234M404 508h148" />
@@ -212,7 +243,6 @@
                 <path d="M208 232h164M208 266h224M208 300h186M208 356h224M208 390h142" />
                 <path class="packet-proof" d="M394 390 414 410 448 366" />
               </g>
-              <path class="frame-glyph" d="m320 142 118 78 34 127-88 132-144 16-83-117 37-149Z" />
               <circle class="frame-core" cx="320" cy="320" r="31" />
             </svg>
             <div class="frame-foot">
@@ -225,7 +255,7 @@
             <article class="story-step is-active" data-stage="0" data-label="Canonical source">
               <span>01</span>
               <div>
-                <h3>Canonicalize</h3>
+                <h3>Index source identity</h3>
                 <p>Sort portable paths. Record exact byte lengths and BLAKE3 file digests under one declared inclusion policy.</p>
                 <code>symgliph.manifest/v4</code>
               </div>
@@ -233,15 +263,15 @@
             <article class="story-step" data-stage="1" data-label="Semantic graph">
               <span>02</span>
               <div>
-                <h3>Compile meaning</h3>
-                <p>Extract addressable nodes, typed edges, references, source spans, and analyzer versions. Ambiguity remains unresolved.</p>
+                <h3>Derive addressable structure</h3>
+                <p>Extract nodes, typed references, source spans, and analyzer versions. Ambiguous targets remain explicitly unresolved.</p>
                 <code>symgliph.semantics/v3</code>
               </div>
             </article>
             <article class="story-step" data-stage="2" data-label="Independent roots">
               <span>03</span>
               <div>
-                <h3>Commit identity</h3>
+                <h3>Commit independent roots</h3>
                 <p>Create separate corpus and semantic roots. Source identity stays stable while declared analyzers are free to evolve.</p>
                 <code>ρ = BLAKE3(transcript)</code>
               </div>
@@ -249,109 +279,86 @@
             <article class="story-step" data-stage="3" data-label="Verified packet">
               <span>04</span>
               <div>
-                <h3>Retrieve and verify</h3>
-                <p>Rank relevant nodes, expand graph neighbors, re-hash complete source files, and fit evidence beneath a hard token ceiling.</p>
+                <h3>Select, verify, and pack</h3>
+                <p>Rank candidate nodes, expand graph neighbors, re-hash selected source files, and fit excerpts beneath a hard token ceiling.</p>
                 <code>tokens(P) ≤ B</code>
-              </div>
-            </article>
-            <article class="story-step" data-stage="4" data-label="Context glyph">
-              <span>05</span>
-              <div>
-                <h3>Render the glyph</h3>
-                <p>Turn the verified roots and structural metrics into a deterministic SVG—recognizable, inspectable, and never mistaken for the source.</p>
-                <code>symgliph.glyph/svg-v1</code>
               </div>
             </article>
           </div>
         </div>
       </section>
 
-      <section class="boundary" aria-labelledby="boundary-title">
-        <p class="section-index">02 / Boundary</p>
-        <h2 id="boundary-title">The honest line.</h2>
-        <div class="boundary-grid">
-          <article>
-            <span class="boundary-mark" aria-hidden="true">✓</span>
-            <h3>What it preserves</h3>
-            <ul>
-              <li>Exact corpus identity</li>
-              <li>Derived semantic topology</li>
-              <li>Verified source provenance</li>
-              <li>Routes to materialize evidence</li>
-              <li>A hard model-token ceiling</li>
-            </ul>
-          </article>
-          <article>
-            <span class="boundary-mark boundary-mark-no" aria-hidden="true">×</span>
-            <h3>What it does not claim</h3>
-            <ul>
-              <li>Pixels reconstruct arbitrary source</li>
-              <li>A hash contains the corpus</li>
-              <li>Retrieval is universally correct</li>
-              <li>An LLM judge equals expert review</li>
-              <li>One pilot proves generalization</li>
-            </ul>
-          </article>
-        </div>
-      </section>
-
       <section class="evidence" id="evidence" aria-labelledby="evidence-title">
         <div class="evidence-heading">
-          <p class="section-index">03 / Evidence</p>
-          <h2 id="evidence-title">One pilot.<br>Every number exposed.</h2>
+          <p class="section-index">Measured result</p>
+          <h2 id="evidence-title">Efficiency improved.<br>Recall did not hold.</h2>
           <p>
-            Six unnamed goals, 24 Fabric patterns, three answer models, and 18
-            paired comparisons through OpenRouter. Embedding overhead is included.
+            Thirty pinned Multi-SWE-bench Rust tasks across ripgrep, fd, bytes,
+            and tracing. Four paired context strategies, one localization model,
+            one response per task and arm. Cold embedding overhead is included.
           </p>
         </div>
 
         <table class="evidence-ledger">
-          <caption>Fabric blind discovery results</caption>
+          <caption>ECEB Multi-SWE-bench Rust v0.1 results</caption>
           <thead>
             <tr class="ledger-row ledger-head">
               <th scope="col">Measure</th>
-              <th scope="col">Full corpus</th>
+              <th scope="col">All files</th>
+              <th scope="col">BM25</th>
+              <th scope="col">Embedding</th>
               <th scope="col">Symgliph</th>
             </tr>
           </thead>
           <tbody>
             <tr class="ledger-row">
-              <th scope="row">Native input tokens</th>
-              <td><strong>594,113</strong></td>
-              <td><strong class="result">84,035</strong></td>
+              <th scope="row">Mean paired prompt reduction</th>
+              <td data-label="All files"><strong>0.00%</strong></td>
+              <td data-label="BM25"><strong>95.82%</strong></td>
+              <td data-label="Embedding"><strong>95.78%</strong></td>
+              <td data-label="Symgliph"><strong class="result">97.58%</strong></td>
             </tr>
             <tr class="ledger-row">
-              <th scope="row">Billed credits</th>
-              <td><strong>0.351108</strong></td>
-              <td><strong class="result">0.054952</strong></td>
+              <th scope="row">Gold-path coverage in context</th>
+              <td data-label="All files"><strong>100.00%</strong></td>
+              <td data-label="BM25"><strong>58.55%</strong></td>
+              <td data-label="Embedding"><strong>56.49%</strong></td>
+              <td data-label="Symgliph"><strong>51.85%</strong></td>
             </tr>
             <tr class="ledger-row">
-              <th scope="row">Mean rubric score</th>
-              <td><strong>9.33 / 10</strong></td>
-              <td><strong class="result">9.72 / 10</strong></td>
+              <th scope="row">Exact predicted fix-path recall</th>
+              <td data-label="All files"><strong>53.32%</strong></td>
+              <td data-label="BM25"><strong>46.87%</strong></td>
+              <td data-label="Embedding"><strong>43.34%</strong></td>
+              <td data-label="Symgliph"><strong>41.76%</strong></td>
             </tr>
             <tr class="ledger-row">
-              <th scope="row">Exact selection</th>
-              <td><strong>Reference</strong></td>
-              <td><strong class="result">18 / 18</strong></td>
+              <th scope="row">Recorded API spend</th>
+              <td data-label="All files"><strong>$4.5755</strong></td>
+              <td data-label="BM25"><strong>$0.0974</strong></td>
+              <td data-label="Embedding"><strong>$0.3237</strong></td>
+              <td data-label="Symgliph"><strong class="result">$0.0668</strong></td>
             </tr>
           </tbody>
         </table>
 
         <aside class="scope-note">
-          <span>Scope, attached</span>
+          <span>Claim boundary</span>
           <p>
-            This proves the pipeline on a fixed subset and authored case set. It
-            does not establish general retrieval accuracy over all Fabric patterns
-            or arbitrary goals. Expert double-review remains incomplete.
+            In this run, Symgliph reduced mean paired prompt tokens by 97.58% and
+            recorded localization API spend by 98.54% versus the all-files
+            control. Exact fix-path recall was 11.56 percentage points lower and
+            5.11 points below lexical BM25. This demonstrates efficiency, not
+            quality parity. “Passed” means the study record is structurally
+            complete and reproducible.
           </p>
           <div class="scope-links">
             <a
-              href="https://huggingface.co/datasets/codetestcode/semantic-routing-gold"
+              href="https://github.com/copyleftdev/symgliph/blob/main/docs/eceb-multiswe-study.md"
               target="_blank"
               rel="noreferrer"
             >
-              Inspect the published dataset <span aria-hidden="true">↗</span>
+              Inspect methods and raw evidence <span aria-hidden="true">↗</span>
             </a>
             <a href="./spec/ECEB-0.1.md">
               Read the efficiency benchmark <span aria-hidden="true">→</span>
@@ -360,59 +367,57 @@
         </aside>
       </section>
 
-      <section class="protocol" id="protocol" aria-labelledby="protocol-title">
-        <div class="protocol-heading">
-          <p class="section-index">04 / Conformance</p>
-          <h2 id="protocol-title">Four classes.<br>No vague compatibility.</h2>
-          <p>
-            SCGP separates what an implementation can prove. Glyph and Context
-            are sibling capabilities built on the same verified semantic core.
-          </p>
+      <section class="boundary" aria-labelledby="boundary-title">
+        <p class="section-index">Limits</p>
+        <h2 id="boundary-title">What the protocol establishes—and what remains open.</h2>
+        <div class="boundary-grid">
+          <article>
+            <span class="boundary-mark" aria-hidden="true">✓</span>
+            <h3>Protocol guarantees</h3>
+            <ul>
+              <li>Included corpus identity</li>
+              <li>Analyzer-versioned semantic identity</li>
+              <li>Selected source and excerpt digests</li>
+              <li>Portable paths and exact byte ranges</li>
+              <li>A declared model-token ceiling</li>
+            </ul>
+          </article>
+          <article>
+            <span class="boundary-mark boundary-mark-no" aria-hidden="true">?</span>
+            <h3>Open research questions</h3>
+            <ul>
+              <li>Retrieval completeness across domains</li>
+              <li>Answer-quality preservation</li>
+              <li>Repeated-model variance</li>
+              <li>Enterprise policy enforcement at scale</li>
+              <li>Operational cost beyond provider API spend</li>
+            </ul>
+          </article>
         </div>
-        <ol class="class-stack">
-          <li>
-            <span class="class-letter">I</span>
-            <div><strong>Identity</strong><p>Canonical files, corpus root, manifest, verification.</p></div>
-            <code>required</code>
-          </li>
-          <li>
-            <span class="class-letter">S</span>
-            <div><strong>Semantics</strong><p>Versioned analyzers, nodes, edges, references, semantic root.</p></div>
-            <code>extends I</code>
-          </li>
-          <li>
-            <span class="class-letter">G</span>
-            <div><strong>Glyph</strong><p>Deterministic SVG carrying corpus and semantic identity.</p></div>
-            <code>extends S</code>
-          </li>
-          <li>
-            <span class="class-letter">C</span>
-            <div><strong>Context</strong><p>Verified evidence and model-readable prompts under budget.</p></div>
-            <code>extends S</code>
-          </li>
-        </ol>
       </section>
 
       <section class="conformance" aria-labelledby="conformance-title">
         <div>
-          <p class="section-index">05 / Reproduce</p>
-          <h2 id="conformance-title">Do not trust the page.<br>Run the gate.</h2>
+          <p class="section-index">Reproduce</p>
+          <h2 id="conformance-title">Run each claim through its own gate.</h2>
           <p>
-            The checked-in suite validates schemas, byte-exact roots, artifact
-            hashes, context evidence, stale-source rejection, corrupt envelopes,
-            token-budget failure, and ECEB policy leakage.
+            SCGP conformance, ECEB policy checks, and the comparative study are
+            independent claims with independent commands. All three are checked
+            in and run in continuous integration.
           </p>
         </div>
         <div class="command-block">
           <div class="command-head">
-            <span>Full SCGP—0.1 conformance</span>
-            <button type="button" class="copy-command" data-copy="spec/validate.sh">
+            <span>Three independent gates</span>
+            <button type="button" class="copy-command" data-copy="spec/validate.sh&#10;scripts/eceb-conformance.sh&#10;scripts/eceb-study-check.sh">
               <span class="copy-default">Copy command</span>
               <span class="copy-success" aria-live="polite">Copied</span>
             </button>
           </div>
-          <pre><code><span>$</span> spec/validate.sh</code></pre>
-          <div class="command-result"><i aria-hidden="true"></i> SCGP-0.1 full conformance: PASS</div>
+          <pre><code><span>$</span> spec/validate.sh
+<span>$</span> scripts/eceb-conformance.sh
+<span>$</span> scripts/eceb-study-check.sh</code></pre>
+          <div class="command-result"><i aria-hidden="true"></i> Independent gates checked in</div>
         </div>
       </section>
 
@@ -426,11 +431,14 @@
           </svg>
         </div>
         <div class="finale-copy">
-          <p class="section-index">The next object is inspectable</p>
-          <h2 id="finale-title">The idea is open.<br>The rules are written.</h2>
+          <p class="section-index">Enterprise direction</p>
+          <h2 id="finale-title">A research foundation for governed context.</h2>
           <p>
-            Read the normative draft, challenge the invariants, reproduce the
-            vector, or build another conforming implementation.
+            Today, Symgliph is a protocol and context compiler—not an enterprise
+            gateway. If broader evaluation establishes quality preservation and
+            policy behavior, this architecture can support budget controls,
+            provenance, access rules, and auditable AI spend. The geometric mark
+            remains a corpus fingerprint, never model input.
           </p>
           <div class="finale-actions">
             <a
@@ -439,7 +447,7 @@
               target="_blank"
               rel="noreferrer"
             >
-              Open SCGP—0.1 <span aria-hidden="true">↗</span>
+              Read the research protocol <span aria-hidden="true">↗</span>
             </a>
             <a
               class="button button-outline"
@@ -447,7 +455,7 @@
               target="_blank"
               rel="noreferrer"
             >
-              Explore the repository <span aria-hidden="true">↗</span>
+              Inspect the implementation <span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
