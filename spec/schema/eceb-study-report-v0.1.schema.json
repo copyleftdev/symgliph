@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://symgliph.org/schema/eceb-study-report-v0.1.schema.json",
+  "title": "Symgliph ECEB comparative study report v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "suite_id", "passed", "uncertainty_method", "strategies", "failures"],
+  "properties": {
+    "schema": {"const": "symgliph.eceb/study-report-v0.1"},
+    "suite_id": {"type": "string", "minLength": 1},
+    "passed": {"type": "boolean"},
+    "uncertainty_method": {"type": "string", "minLength": 1},
+    "strategies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/strategy_report"}
+    },
+    "failures": {"$ref": "#/$defs/failures"}
+  },
+  "$defs": {
+    "strategy": {
+      "enum": ["full_context", "lexical_bm25", "embedding_cosine", "symgliph_compiled"]
+    },
+    "bps": {"type": "integer", "minimum": 0, "maximum": 10000},
+    "nullable_bps": {"type": ["integer", "null"], "minimum": 0, "maximum": 10000},
+    "failures": {"type": "array", "items": {"type": "string"}},
+    "interval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mean_bps", "low_bps", "high_bps", "resamples"],
+      "properties": {
+        "mean_bps": {"$ref": "#/$defs/bps"},
+        "low_bps": {"$ref": "#/$defs/bps"},
+        "high_bps": {"$ref": "#/$defs/bps"},
+        "resamples": {"type": "integer", "minimum": 1}
+      }
+    },
+    "task_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_id", "prompt_tokens", "token_savings_bps", "evidence_recall_bps", "evidence_precision_bps", "reciprocal_rank_bps", "complete_evidence", "localization_recall_bps", "localization_precision_bps", "repeatable"],
+      "properties": {
+        "task_id": {"type": "string", "minLength": 1},
+        "prompt_tokens": {"type": "integer", "minimum": 0},
+        "token_savings_bps": {"$ref": "#/$defs/bps"},
+        "evidence_recall_bps": {"$ref": "#/$defs/bps"},
+        "evidence_precision_bps": {"$ref": "#/$defs/bps"},
+        "reciprocal_rank_bps": {"$ref": "#/$defs/bps"},
+        "complete_evidence": {"type": "boolean"},
+        "localization_recall_bps": {"$ref": "#/$defs/nullable_bps"},
+        "localization_precision_bps": {"$ref": "#/$defs/nullable_bps"},
+        "repeatable": {"type": "boolean"}
+      }
+    },
+    "strategy_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strategy", "configuration", "qualified_tasks", "total_tasks", "token_savings", "evidence_recall", "mean_evidence_precision_bps", "mean_reciprocal_rank_bps", "complete_evidence_rate_bps", "mean_localization_recall_bps", "mean_localization_precision_bps", "mean_retrieval_ms", "mean_retrieval_input_tokens", "mean_retrieval_cost_microusd", "total_retrieval_cost_microusd", "total_localization_cost_microusd", "tasks", "failures"],
+      "properties": {
+        "strategy": {"$ref": "#/$defs/strategy"},
+        "configuration": {"type": "object", "additionalProperties": {"type": "string"}},
+        "qualified_tasks": {"type": "integer", "minimum": 0},
+        "total_tasks": {"type": "integer", "minimum": 0},
+        "token_savings": {"$ref": "#/$defs/interval"},
+        "evidence_recall": {"$ref": "#/$defs/interval"},
+        "mean_evidence_precision_bps": {"$ref": "#/$defs/bps"},
+        "mean_reciprocal_rank_bps": {"$ref": "#/$defs/bps"},
+        "complete_evidence_rate_bps": {"$ref": "#/$defs/bps"},
+        "mean_localization_recall_bps": {"$ref": "#/$defs/nullable_bps"},
+        "mean_localization_precision_bps": {"$ref": "#/$defs/nullable_bps"},
+        "mean_retrieval_ms": {"type": "integer", "minimum": 0},
+        "mean_retrieval_input_tokens": {"type": "integer", "minimum": 0},
+        "mean_retrieval_cost_microusd": {"type": "integer", "minimum": 0},
+        "total_retrieval_cost_microusd": {"type": "integer", "minimum": 0},
+        "total_localization_cost_microusd": {"type": "integer", "minimum": 0},
+        "tasks": {"type": "array", "items": {"$ref": "#/$defs/task_metrics"}},
+        "failures": {"$ref": "#/$defs/failures"}
+      }
+    }
+  }
+}

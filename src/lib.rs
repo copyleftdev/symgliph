@@ -1,18 +1,23 @@
-//! Compile a directory of files into a deterministic, verifiable glyph artifact.
+//! Research protocol and context compiler for source-verifiable AI context.
 //!
-//! Symgliph deliberately separates three jobs:
+//! Symgliph deliberately separates four jobs:
 //!
 //! - [`CorpusBuilder`] decides which bytes belong to a corpus and records them.
 //! - [`CorpusManifest`] gives those bytes a stable Merkle-style identity.
-//! - [`GlyphRenderer`] turns the manifest into a compact visual fingerprint.
+//! - [`ContextEngine`] selects and verifies ordinary-text evidence beneath a
+//!   declared token budget.
+//! - [`GlyphRenderer`] optionally turns corpus identity and aggregate structure
+//!   into a deterministic visual fingerprint.
 //!
-//! The SVG is not claimed to contain the corpus. It is a visual interface to the
-//! manifest, whose hashes can be checked against the exact source files.
+//! Source verification establishes integrity and provenance, not retrieval
+//! relevance or model-answer correctness. The optional SVG is not model input
+//! and is not claimed to contain the corpus.
 
 mod cargo_context;
 mod context;
 mod corpus;
 mod eceb;
+mod eceb_study;
 mod error;
 mod glyph;
 mod golden;
@@ -34,6 +39,12 @@ pub use eceb::{
     EcebBenchmark, EcebEvidenceSelection, EcebObservation, EcebReport, EcebRun, EcebStrategy,
     EcebTask, EcebTaskReport, EcebValidationError, EnterpriseSourceKind, InformationClassification,
     evaluate_eceb,
+};
+pub use eceb_study::{
+    BootstrapInterval, ECEB_STUDY_REPORT_SCHEMA_V01, ECEB_STUDY_RUN_SCHEMA_V01,
+    ECEB_STUDY_SUITE_SCHEMA_V01, StudyModelUsage, StudyObservation, StudyReport, StudyRun,
+    StudySource, StudyStrategy, StudyStrategyReport, StudySuite, StudyTask, StudyTaskMetrics,
+    evaluate_study,
 };
 pub use error::{Error, Result};
 pub use glyph::{GLYPH_PROFILE_SVG_V1, GlyphOptions, GlyphRenderer};

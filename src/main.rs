@@ -17,7 +17,7 @@ use symgliph::{
 #[command(
     name = "symgliph",
     version,
-    about = "Compile a corpus into a verifiable visual glyph"
+    about = "Compile source-verifiable AI context under an explicit token budget"
 )]
 struct Cli {
     #[command(subcommand)]

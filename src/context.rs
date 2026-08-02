@@ -148,6 +148,23 @@ impl ContextEngine {
     /// Returns an error when the header cannot fit, source provenance fails, or
     /// a selected Rust source node is not valid UTF-8.
     pub fn pack(&self, request: &ContextRequest) -> Result<ContextPacket> {
+        self.pack_with_path_seeds(request, &[])
+    }
+
+    /// Pack context using explicit candidate paths from an upstream retriever.
+    ///
+    /// Path seeds are routing hints rather than trusted evidence. A seed only
+    /// affects nodes already committed to the manifest; source bytes are still
+    /// resolved and digest-verified through [`SourceIndex`] before inclusion.
+    ///
+    /// # Errors
+    ///
+    /// Returns the same budget, provenance, and UTF-8 errors as [`Self::pack`].
+    pub fn pack_with_path_seeds(
+        &self,
+        request: &ContextRequest,
+        path_seeds: &[String],
+    ) -> Result<ContextPacket> {
         let mut prompt = self.header(request);
         let minimum = count_tokens(&prompt);
         if minimum > request.max_tokens {
@@ -157,7 +174,7 @@ impl ContextEngine {
             });
         }
 
-        let candidates = self.candidates(request);
+        let candidates = self.candidates(request, path_seeds);
         let mut evidence: Vec<ContextEvidence> = Vec::new();
         let mut truncated = candidates.len() > request.max_nodes;
         let evidence_slots = request.max_nodes.clamp(1, 4);
@@ -300,31 +317,62 @@ impl ContextEngine {
         )
     }
 
-    fn candidates<'a>(&'a self, request: &ContextRequest) -> Vec<Candidate<'a>> {
+    fn candidates<'a>(
+        &'a self,
+        request: &ContextRequest,
+        path_seeds: &[String],
+    ) -> Vec<Candidate<'a>> {
         let terms = query_terms(&request.query);
         let query = request.query.to_ascii_lowercase();
+        let path_seeds: HashMap<&str, usize> = path_seeds
+            .iter()
+            .enumerate()
+            .map(|(rank, path)| (path.as_str(), rank))
+            .collect();
         let mut scored: Vec<_> = self
             .manifest
             .semantics
             .nodes
             .iter()
             .filter_map(|node| {
-                let score = score_node(node, &query, &terms);
+                let mut score = score_node(node, &query, &terms);
+                let path_rank = path_seeds.get(node.path.as_str()).copied();
+                if let Some(rank) = path_rank {
+                    let rank_bonus = 4_000_u32
+                        .saturating_sub(u32::try_from(rank).unwrap_or(u32::MAX).saturating_mul(20));
+                    score = score.saturating_add(rank_bonus);
+                }
                 (score > 0).then_some(Candidate {
                     node,
                     score,
-                    reason: "lexical-match".to_owned(),
+                    path_seed_rank: path_rank,
+                    reason: if path_rank.is_some() {
+                        "retriever-path-seed".to_owned()
+                    } else {
+                        "lexical-match".to_owned()
+                    },
                 })
             })
             .collect();
-        scored.sort_by(|left, right| {
-            right
-                .score
-                .cmp(&left.score)
-                .then_with(|| left.node.id.cmp(&right.node.id))
+        scored.sort_by(compare_candidates);
+        let mut seeded_per_path: HashMap<&str, usize> = HashMap::new();
+        scored.retain(|candidate| {
+            if !path_seeds.contains_key(candidate.node.path.as_str()) {
+                return true;
+            }
+            let count = seeded_per_path
+                .entry(candidate.node.path.as_str())
+                .or_default();
+            *count += 1;
+            *count <= 2
         });
 
         let seeds: Vec<_> = scored.iter().take(8).cloned().collect();
+        let forced: Vec<_> = seeds
+            .iter()
+            .filter(|candidate| candidate.path_seed_rank.is_some())
+            .cloned()
+            .collect();
         let index = self.manifest.semantics.index();
         let mut selected: HashMap<&str, Candidate<'_>> = HashMap::new();
         let mut frontier: VecDeque<_> = seeds
@@ -353,6 +401,7 @@ impl ContextEngine {
                         let candidate = Candidate {
                             node,
                             score: seed.score.saturating_sub(40),
+                            path_seed_rank: None,
                             reason: format!("{direction}:{}", edge.kind),
                         };
                         selected.insert(&node.id, candidate.clone());
@@ -361,13 +410,11 @@ impl ContextEngine {
                 }
             }
         }
+        for candidate in forced {
+            selected.insert(&candidate.node.id, candidate);
+        }
         let mut candidates: Vec<_> = selected.into_values().collect();
-        candidates.sort_by(|left, right| {
-            right
-                .score
-                .cmp(&left.score)
-                .then_with(|| left.node.id.cmp(&right.node.id))
-        });
+        candidates.sort_by(compare_candidates);
         candidates
     }
 }
@@ -376,7 +423,23 @@ impl ContextEngine {
 struct Candidate<'a> {
     node: &'a SemanticNode,
     score: u32,
+    path_seed_rank: Option<usize>,
     reason: String,
+}
+
+fn compare_candidates(left: &Candidate<'_>, right: &Candidate<'_>) -> std::cmp::Ordering {
+    match (left.path_seed_rank, right.path_seed_rank) {
+        (Some(left_rank), Some(right_rank)) => left_rank
+            .cmp(&right_rank)
+            .then_with(|| right.score.cmp(&left.score))
+            .then_with(|| left.node.id.cmp(&right.node.id)),
+        (Some(_), None) => std::cmp::Ordering::Less,
+        (None, Some(_)) => std::cmp::Ordering::Greater,
+        (None, None) => right
+            .score
+            .cmp(&left.score)
+            .then_with(|| left.node.id.cmp(&right.node.id)),
+    }
 }
 
 struct FittedBlock {
@@ -562,6 +625,26 @@ mod tests {
                 evidence.excerpt_digest
             );
         }
+    }
+
+    #[test]
+    fn explicit_path_seeds_route_into_verified_semantic_nodes() {
+        let (_directory, engine) = fixture();
+        let request = ContextRequest {
+            query: "a vague production incident with no symbol names".to_owned(),
+            max_tokens: 600,
+            max_nodes: 4,
+        };
+        let packet = engine
+            .pack_with_path_seeds(&request, &["glyph.rs".to_owned()])
+            .unwrap();
+        assert!(
+            packet
+                .evidence
+                .iter()
+                .any(|item| { item.path == "glyph.rs" && item.reason == "retriever-path-seed" })
+        );
+        assert!(packet.prompt_tokens <= request.max_tokens);
     }
 
     #[test]

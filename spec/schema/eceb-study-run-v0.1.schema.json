@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://symgliph.org/schema/eceb-study-run-v0.1.schema.json",
+  "title": "Symgliph ECEB comparative study run v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "suite_id", "strategy", "configuration", "observations"],
+  "properties": {
+    "schema": {"const": "symgliph.eceb/study-run-v0.1"},
+    "suite_id": {"type": "string", "minLength": 1},
+    "strategy": {"$ref": "#/$defs/strategy"},
+    "configuration": {
+      "type": "object",
+      "additionalProperties": {"type": "string"}
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/observation"}
+    }
+  },
+  "$defs": {
+    "strategy": {
+      "enum": ["full_context", "lexical_bm25", "embedding_cosine", "symgliph_compiled"]
+    },
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "paths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "input_tokens", "output_tokens", "cost_microusd", "latency_ms"],
+      "properties": {
+        "model": {"type": "string", "minLength": 1},
+        "input_tokens": {"type": "integer", "minimum": 0},
+        "output_tokens": {"type": "integer", "minimum": 0},
+        "cost_microusd": {"type": "integer", "minimum": 0},
+        "latency_ms": {"type": "integer", "minimum": 0}
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_id", "strategy", "repetition", "corpus_root", "context_blake3", "prompt_tokens", "selected_paths", "retrieval_ms", "retrieval_input_tokens", "retrieval_cost_microusd"],
+      "properties": {
+        "task_id": {"type": "string", "minLength": 1},
+        "strategy": {"$ref": "#/$defs/strategy"},
+        "repetition": {"type": "integer", "minimum": 1},
+        "corpus_root": {"$ref": "#/$defs/digest"},
+        "context_blake3": {"$ref": "#/$defs/digest"},
+        "prompt_tokens": {"type": "integer", "minimum": 0},
+        "selected_paths": {"$ref": "#/$defs/paths"},
+        "retrieval_ms": {"type": "integer", "minimum": 0},
+        "retrieval_input_tokens": {"type": "integer", "minimum": 0},
+        "retrieval_cost_microusd": {"type": "integer", "minimum": 0},
+        "predicted_paths": {"$ref": "#/$defs/paths"},
+        "model_usage": {"$ref": "#/$defs/usage"}
+      }
+    }
+  }
+}

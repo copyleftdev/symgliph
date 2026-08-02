@@ -23,8 +23,8 @@ const heroPhases = [
     copy: "Independent hashes bind source identity and semantic structure.",
   },
   {
-    title: "Context verified",
-    copy: "Only relevant, source-backed evidence enters the token budget.",
+    title: "Context packed",
+    copy: "Selected evidence is source-verified and fitted beneath the token budget.",
   },
 ];
 
@@ -109,7 +109,7 @@ updateReadingProgress();
 function setStage(step) {
   const stage = Number(step.dataset.stage);
   frame.dataset.stage = String(stage);
-  stageNumber.textContent = `${String(stage + 1).padStart(2, "0")} / 05`;
+  stageNumber.textContent = `${String(stage + 1).padStart(2, "0")} / ${String(steps.length).padStart(2, "0")}`;
   stageLabel.textContent = step.dataset.label;
   for (const candidate of steps) {
     candidate.classList.toggle("is-active", candidate === step);
