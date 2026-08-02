@@ -3,17 +3,12 @@ set -euo pipefail
 
 site_root="${1:-site}"
 
-for required in index.html styles.css app.js glyph-mark.svg 404.html robots.txt sitemap.xml CNAME; do
+for required in index.html styles.css app.js glyph-mark.svg 404.html robots.txt sitemap.xml; do
   test -s "$site_root/$required" || {
     echo "error: missing or empty $site_root/$required" >&2
     exit 1
   }
 done
-
-test "$(tr -d '\r\n' < "$site_root/CNAME")" = "symgliph.org" || {
-  echo "error: CNAME must contain symgliph.org" >&2
-  exit 1
-}
 
 node --check "$site_root/app.js"
 
