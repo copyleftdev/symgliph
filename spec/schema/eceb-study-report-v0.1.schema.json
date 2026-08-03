@@ -19,7 +19,7 @@
   },
   "$defs": {
     "strategy": {
-      "enum": ["full_context", "lexical_bm25", "embedding_cosine", "symgliph_compiled"]
+      "enum": ["full_context", "lexical_bm25", "embedding_cosine", "symgliph_compiled", "symgliph_adaptive"]
     },
     "bps": {"type": "integer", "minimum": 0, "maximum": 10000},
     "nullable_bps": {"type": ["integer", "null"], "minimum": 0, "maximum": 10000},

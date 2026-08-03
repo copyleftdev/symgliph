@@ -3,13 +3,14 @@ use std::io::{self, BufRead, Write};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::{ContextEngine, ContextRequest};
+use crate::{AdaptiveContextRequest, ContextEngine, ContextRequest};
 
 /// Serve newline-delimited JSON-RPC requests for model/tool integrations.
 ///
-/// Supported methods are `context.describe`, `context.pack`, and
-/// `context.proof`. Application errors are returned as JSON-RPC errors without
-/// terminating the stream; only reader or writer failures stop the server.
+/// Supported methods are `context.describe`, `context.pack`,
+/// `context.adaptive`, and `context.proof`. Application errors are returned as
+/// JSON-RPC errors without terminating the stream; only reader or writer
+/// failures stop the server.
 ///
 /// # Errors
 ///
@@ -95,8 +96,16 @@ fn dispatch(engine: &ContextEngine, request: RpcRequest) -> RpcResponse {
             "files": engine.manifest().summary.files,
             "nodes": engine.manifest().semantics.summary.nodes,
             "tokenizer": "o200k_base",
-            "methods": ["context.describe", "context.pack", "context.proof"]
+            "methods": ["context.describe", "context.pack", "context.adaptive", "context.proof"]
         })),
+        "context.adaptive" => serde_json::from_value::<AdaptiveContextRequest>(request.params)
+            .map_err(|error| (-32602, error.to_string()))
+            .and_then(|params| {
+                engine
+                    .pack_adaptive(&params)
+                    .and_then(|result| serde_json::to_value(result).map_err(Into::into))
+                    .map_err(|error| (-32000, error.to_string()))
+            }),
         "context.pack" | "context.proof" => {
             serde_json::from_value::<ContextRequest>(request.params)
                 .map_err(|error| (-32602, error.to_string()))
@@ -129,7 +138,7 @@ mod tests {
     use tempfile::tempdir;
 
     use super::*;
-    use crate::CorpusBuilder;
+    use crate::{ADAPTIVE_CONTEXT_SCHEMA_V1, CorpusBuilder};
 
     #[test]
     fn serves_describe_pack_and_errors_without_stopping_the_stream() {
@@ -144,7 +153,8 @@ mod tests {
         let requests = concat!(
             "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"context.describe\"}\n",
             "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"missing\"}\n",
-            "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"context.pack\",\"params\":{\"query\":\"context_glyph\",\"max_tokens\":400,\"max_nodes\":2}}\n"
+            "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"context.pack\",\"params\":{\"query\":\"context_glyph\",\"max_tokens\":400,\"max_nodes\":2}}\n",
+            "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"context.adaptive\",\"params\":{\"query\":\"context_glyph\",\"min_tokens\":400,\"max_tokens\":800,\"token_step\":200,\"min_nodes\":1,\"max_nodes\":2,\"node_step\":1,\"min_query_term_coverage_bps\":10000,\"min_evidence\":1}}\n"
         );
         let mut output = Vec::new();
         serve_jsonl(&engine, Cursor::new(requests), &mut output).unwrap();
@@ -154,7 +164,7 @@ mod tests {
             .map(|line| serde_json::from_str(line).unwrap())
             .collect();
 
-        assert_eq!(responses.len(), 3);
+        assert_eq!(responses.len(), 4);
         assert_eq!(responses[0]["result"]["tokenizer"], "o200k_base");
         assert_eq!(responses[1]["error"]["code"], -32601);
         assert_eq!(
@@ -162,5 +172,7 @@ mod tests {
             1
         );
         assert!(responses[2]["result"]["prompt_tokens"].as_u64().unwrap() <= 400);
+        assert_eq!(responses[3]["result"]["schema"], ADAPTIVE_CONTEXT_SCHEMA_V1);
+        assert!(responses[3]["result"]["selected_round"].as_u64().unwrap() >= 1);
     }
 }

@@ -14,9 +14,10 @@ use clap::{Parser, Subcommand, ValueEnum};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use symgliph::{
-    ContextEngine, ContextRequest, CorpusBuilder, ECEB_STUDY_RUN_SCHEMA_V01,
-    ECEB_STUDY_SUITE_SCHEMA_V01, SourceIndex, StudyModelUsage, StudyObservation, StudyRun,
-    StudySource, StudyStrategy, StudySuite, StudyTask, evaluate_study,
+    AdaptiveContextRequest, ContextEngine, ContextRequest, CorpusBuilder,
+    ECEB_STUDY_RUN_SCHEMA_V01, ECEB_STUDY_SUITE_SCHEMA_V01, SourceIndex, StudyAdaptiveTrace,
+    StudyModelUsage, StudyObservation, StudyRun, StudySource, StudyStrategy, StudySuite, StudyTask,
+    evaluate_study,
 };
 use tiktoken_rs::{CoreBPE, o200k_base_singleton};
 
@@ -36,6 +37,7 @@ struct Args {
     command: StudyCommand,
 }
 
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Subcommand)]
 enum StudyCommand {
     /// Import a deterministic, balanced suite from a pinned Multi-SWE-bench checkout.
@@ -82,6 +84,27 @@ enum StudyCommand {
         /// Target token size of lexical and embedding chunks.
         #[arg(long, default_value_t = 512)]
         chunk_tokens: usize,
+        /// First token ceiling for the adaptive strategy.
+        #[arg(long, default_value_t = 1_000)]
+        adaptive_min_tokens: usize,
+        /// Token-ceiling increase between adaptive rounds.
+        #[arg(long, default_value_t = 1_000)]
+        adaptive_token_step: usize,
+        /// First semantic-node ceiling for the adaptive strategy.
+        #[arg(long, default_value_t = 4)]
+        adaptive_min_nodes: usize,
+        /// Semantic-node increase between adaptive rounds.
+        #[arg(long, default_value_t = 4)]
+        adaptive_node_step: usize,
+        /// Query-term coverage required by the adaptive estimator, in basis points.
+        #[arg(long, default_value_t = 5_000)]
+        adaptive_min_query_term_coverage_bps: u32,
+        /// Minimum evidence excerpts required by the adaptive estimator.
+        #[arg(long, default_value_t = 2)]
+        adaptive_min_evidence: usize,
+        /// Require complete, unshortened excerpts before adaptive stopping.
+        #[arg(long)]
+        adaptive_require_untruncated_evidence: bool,
         /// Optional env file containing `OPENROUTER_API_KEY` and base URL.
         #[arg(long)]
         env_file: Option<PathBuf>,
@@ -114,6 +137,7 @@ enum LocalStrategy {
     Lexical,
     Embedding,
     Compiled,
+    Adaptive,
 }
 
 impl LocalStrategy {
@@ -123,6 +147,7 @@ impl LocalStrategy {
             Self::Lexical => StudyStrategy::LexicalBm25,
             Self::Embedding => StudyStrategy::EmbeddingCosine,
             Self::Compiled => StudyStrategy::SymgliphCompiled,
+            Self::Adaptive => StudyStrategy::SymgliphAdaptive,
         }
     }
 }
@@ -263,6 +288,7 @@ struct RetrievalContext {
     tokens: usize,
     selected_paths: Vec<String>,
     usage: RetrievalUsage,
+    adaptive_trace: Option<StudyAdaptiveTrace>,
 }
 
 type EmbeddedVectors = (Vec<Vec<f64>>, RetrievalUsage);
@@ -294,6 +320,13 @@ fn run(args: Args) -> Result<(), Box<dyn std::error::Error>> {
             budget_tokens,
             top_k,
             chunk_tokens,
+            adaptive_min_tokens,
+            adaptive_token_step,
+            adaptive_min_nodes,
+            adaptive_node_step,
+            adaptive_min_query_term_coverage_bps,
+            adaptive_min_evidence,
+            adaptive_require_untruncated_evidence,
             env_file,
             embedding_model,
             localizer_model,
@@ -308,6 +341,13 @@ fn run(args: Args) -> Result<(), Box<dyn std::error::Error>> {
             budget_tokens,
             top_k,
             chunk_tokens,
+            adaptive_min_tokens,
+            adaptive_token_step,
+            adaptive_min_nodes,
+            adaptive_node_step,
+            adaptive_min_query_term_coverage_bps,
+            adaptive_min_evidence,
+            adaptive_require_untruncated_evidence,
             env_file,
             embedding_model,
             localizer_model,
@@ -603,6 +643,13 @@ struct RunOptions {
     budget_tokens: usize,
     top_k: usize,
     chunk_tokens: usize,
+    adaptive_min_tokens: usize,
+    adaptive_token_step: usize,
+    adaptive_min_nodes: usize,
+    adaptive_node_step: usize,
+    adaptive_min_query_term_coverage_bps: u32,
+    adaptive_min_evidence: usize,
+    adaptive_require_untruncated_evidence: bool,
     env_file: Option<PathBuf>,
     embedding_model: String,
     localizer_model: Option<String>,
@@ -619,6 +666,18 @@ fn run_study(options: &RunOptions) -> Result<(), Box<dyn std::error::Error>> {
     }
     if options.budget_tokens == 0 || options.top_k == 0 || options.chunk_tokens == 0 {
         return Err("budget, top-k, and chunk size must be positive".into());
+    }
+    if options.adaptive_min_tokens == 0
+        || options.adaptive_min_tokens > options.budget_tokens
+        || options.adaptive_token_step == 0
+        || options.adaptive_min_nodes == 0
+        || options.adaptive_min_nodes > options.top_k
+        || options.adaptive_node_step == 0
+        || options.adaptive_min_evidence == 0
+        || options.adaptive_min_evidence > options.top_k
+        || options.adaptive_min_query_term_coverage_bps > 10_000
+    {
+        return Err("adaptive ladder and sufficiency values are inconsistent".into());
     }
     if options.localizer_model.is_some() && options.localizer_output_tokens == 0 {
         return Err("localizer output tokens must be positive".into());
@@ -706,6 +765,9 @@ fn run_study(options: &RunOptions) -> Result<(), Box<dyn std::error::Error>> {
                 LocalStrategy::Compiled => {
                     compiled_context(&engine, &request, &chunks, tokenizer, options.top_k)?
                 }
+                LocalStrategy::Adaptive => {
+                    adaptive_context(&engine, task, &chunks, tokenizer, options)?
+                }
             };
             let retrieval_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
             let context_blake3 = blake3::hash(context.prompt.as_bytes()).to_hex().to_string();
@@ -740,6 +802,7 @@ fn run_study(options: &RunOptions) -> Result<(), Box<dyn std::error::Error>> {
                     retrieval_ms,
                     retrieval_input_tokens: context.usage.input_tokens,
                     retrieval_cost_microusd: context.usage.cost_microusd,
+                    adaptive_trace: context.adaptive_trace,
                     predicted_paths,
                     model_usage,
                 });
@@ -749,13 +812,7 @@ fn run_study(options: &RunOptions) -> Result<(), Box<dyn std::error::Error>> {
     let mut runs = Vec::new();
     for strategy in &options.strategies {
         let study_strategy = strategy.study();
-        let mut configuration = strategy_configuration(
-            *strategy,
-            options.budget_tokens,
-            options.top_k,
-            options.chunk_tokens,
-            &options.embedding_model,
-        );
+        let mut configuration = strategy_configuration(*strategy, options);
         if let Some(model) = &options.localizer_model {
             configuration.insert("localizer_model".to_owned(), model.clone());
             configuration.insert(
@@ -808,10 +865,7 @@ fn run_study(options: &RunOptions) -> Result<(), Box<dyn std::error::Error>> {
 
 fn strategy_configuration(
     strategy: LocalStrategy,
-    budget: usize,
-    top_k: usize,
-    chunk_tokens: usize,
-    embedding_model: &str,
+    options: &RunOptions,
 ) -> BTreeMap<String, String> {
     let mut configuration = BTreeMap::new();
     configuration.insert(
@@ -828,7 +882,10 @@ fn strategy_configuration(
         }
         LocalStrategy::Embedding => {
             configuration.insert("retriever".to_owned(), "cosine similarity".to_owned());
-            configuration.insert("embedding_model".to_owned(), embedding_model.to_owned());
+            configuration.insert(
+                "embedding_model".to_owned(),
+                options.embedding_model.clone(),
+            );
         }
         LocalStrategy::Compiled => {
             configuration.insert(
@@ -836,13 +893,50 @@ fn strategy_configuration(
                 "BM25 candidate paths plus Symgliph verified two-hop semantic expansion".to_owned(),
             );
         }
+        LocalStrategy::Adaptive => {
+            configuration.insert(
+                "retriever".to_owned(),
+                "BM25 candidate paths plus adaptive verified semantic expansion".to_owned(),
+            );
+            configuration.insert(
+                "adaptive_min_tokens".to_owned(),
+                options.adaptive_min_tokens.to_string(),
+            );
+            configuration.insert(
+                "adaptive_token_step".to_owned(),
+                options.adaptive_token_step.to_string(),
+            );
+            configuration.insert(
+                "adaptive_min_nodes".to_owned(),
+                options.adaptive_min_nodes.to_string(),
+            );
+            configuration.insert(
+                "adaptive_node_step".to_owned(),
+                options.adaptive_node_step.to_string(),
+            );
+            configuration.insert(
+                "adaptive_min_query_term_coverage_bps".to_owned(),
+                options.adaptive_min_query_term_coverage_bps.to_string(),
+            );
+            configuration.insert(
+                "adaptive_min_evidence".to_owned(),
+                options.adaptive_min_evidence.to_string(),
+            );
+            configuration.insert(
+                "adaptive_require_untruncated_evidence".to_owned(),
+                options.adaptive_require_untruncated_evidence.to_string(),
+            );
+        }
     }
     if strategy != LocalStrategy::Full {
-        configuration.insert("budget_tokens".to_owned(), budget.to_string());
-        configuration.insert("top_k".to_owned(), top_k.to_string());
+        configuration.insert(
+            "budget_tokens".to_owned(),
+            options.budget_tokens.to_string(),
+        );
+        configuration.insert("top_k".to_owned(), options.top_k.to_string());
     }
     if matches!(strategy, LocalStrategy::Lexical | LocalStrategy::Embedding) {
-        configuration.insert("chunk_tokens".to_owned(), chunk_tokens.to_string());
+        configuration.insert("chunk_tokens".to_owned(), options.chunk_tokens.to_string());
         configuration.insert("chunk_overlap".to_owned(), "0".to_owned());
     }
     configuration
@@ -984,6 +1078,7 @@ fn full_context(
             .map(|file| file.path.clone())
             .collect(),
         usage: RetrievalUsage::default(),
+        adaptive_trace: None,
     })
 }
 
@@ -1001,6 +1096,52 @@ fn compiled_context(
         prompt: packet.prompt,
         tokens: packet.prompt_tokens,
         usage: RetrievalUsage::default(),
+        adaptive_trace: None,
+    })
+}
+
+fn adaptive_context(
+    engine: &ContextEngine,
+    task: &StudyTask,
+    chunks: &[Chunk],
+    tokenizer: &CoreBPE,
+    options: &RunOptions,
+) -> Result<RetrievalContext, Box<dyn std::error::Error>> {
+    let seeds = lexical_context(
+        &task.query,
+        chunks,
+        tokenizer,
+        options.budget_tokens,
+        options.top_k,
+    );
+    let result = engine.pack_adaptive_with_path_seeds(
+        &AdaptiveContextRequest {
+            query: task.query.clone(),
+            min_tokens: options.adaptive_min_tokens,
+            max_tokens: options.budget_tokens,
+            token_step: options.adaptive_token_step,
+            min_nodes: options.adaptive_min_nodes,
+            max_nodes: options.top_k,
+            node_step: options.adaptive_node_step,
+            min_query_term_coverage_bps: options.adaptive_min_query_term_coverage_bps,
+            min_evidence: options.adaptive_min_evidence,
+            require_untruncated_evidence: options.adaptive_require_untruncated_evidence,
+        },
+        &seeds.selected_paths,
+    )?;
+    let trace = StudyAdaptiveTrace {
+        stop_reason: result.stop_reason,
+        selected_round: result.selected_round,
+        estimated_sufficient: result.estimated_sufficient,
+        rounds: result.rounds,
+    };
+    let packet = result.packet;
+    Ok(RetrievalContext {
+        selected_paths: deduplicate_paths(packet.evidence.iter().map(|item| item.path.clone())),
+        prompt: packet.prompt,
+        tokens: packet.prompt_tokens,
+        usage: RetrievalUsage::default(),
+        adaptive_trace: Some(trace),
     })
 }
 
@@ -1205,6 +1346,7 @@ fn render_ranked<'a>(
         prompt,
         selected_paths: selected,
         usage: RetrievalUsage::default(),
+        adaptive_trace: None,
     }
 }
 

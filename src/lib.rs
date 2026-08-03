@@ -11,8 +11,11 @@
 //!
 //! Source verification establishes integrity and provenance, not retrieval
 //! relevance or model-answer correctness. The optional SVG is not model input
-//! and is not claimed to contain the corpus.
+//! and is not claimed to contain the corpus. Experimental adaptive packing
+//! records every attempted budget and treats sufficiency only as an inspectable
+//! stopping estimate.
 
+mod adaptive;
 mod cargo_context;
 mod context;
 mod corpus;
@@ -28,6 +31,10 @@ mod semantic;
 mod source;
 mod tool_server;
 
+pub use adaptive::{
+    ADAPTIVE_CONTEXT_SCHEMA_V1, AdaptiveContextRequest, AdaptiveContextResult,
+    AdaptiveContextRound, AdaptiveStopReason, AdaptiveSufficiency,
+};
 pub use cargo_context::{CargoContext, CrateDescriptor};
 pub use context::{
     CONTEXT_SCHEMA_V1, ContextEngine, ContextEvidence, ContextPacket, ContextProof, ContextRequest,
@@ -42,9 +49,9 @@ pub use eceb::{
 };
 pub use eceb_study::{
     BootstrapInterval, ECEB_STUDY_REPORT_SCHEMA_V01, ECEB_STUDY_RUN_SCHEMA_V01,
-    ECEB_STUDY_SUITE_SCHEMA_V01, StudyModelUsage, StudyObservation, StudyReport, StudyRun,
-    StudySource, StudyStrategy, StudyStrategyReport, StudySuite, StudyTask, StudyTaskMetrics,
-    evaluate_study,
+    ECEB_STUDY_SUITE_SCHEMA_V01, StudyAdaptiveTrace, StudyModelUsage, StudyObservation,
+    StudyReport, StudyRun, StudySource, StudyStrategy, StudyStrategyReport, StudySuite, StudyTask,
+    StudyTaskMetrics, evaluate_study,
 };
 pub use error::{Error, Result};
 pub use glyph::{GLYPH_PROFILE_SVG_V1, GlyphOptions, GlyphRenderer};

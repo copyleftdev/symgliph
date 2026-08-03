@@ -115,6 +115,10 @@ pub enum Error {
         minimum: usize,
     },
 
+    /// An adaptive context request contains an inconsistent expansion policy.
+    #[error("invalid adaptive context request: {0}")]
+    InvalidAdaptiveRequest(String),
+
     /// Verified source expected to be text is not valid UTF-8.
     #[error("verified source is not valid UTF-8: {0}")]
     InvalidUtf8Source(String),

@@ -1037,7 +1037,7 @@ pre {
 .ledger-row {
   min-height: 5.5rem;
   display: grid;
-  grid-template-columns: minmax(9rem, 1.1fr) repeat(4, minmax(6.5rem, 0.72fr));
+  grid-template-columns: minmax(9rem, 1.1fr) repeat(5, minmax(6.5rem, 0.72fr));
   gap: var(--space-md);
   align-items: center;
   border-bottom: 1px solid var(--ink);

@@ -23,7 +23,8 @@ for target in \
   "https://github.com/copyleftdev/symgliph" \
   "spec/symgliph-context-glyph-v0.1.md" \
   "spec/ECEB-0.1.md" \
-  "https://github.com/copyleftdev/symgliph/blob/main/docs/eceb-multiswe-study.md"; do
+  "spec/SACP-0.2.md" \
+  "https://github.com/copyleftdev/symgliph/blob/main/docs/eceb-adaptive-study.md"; do
   rg --fixed-strings "$target" "$site_root/index.html" >/dev/null || {
     echo "error: missing public target $target" >&2
     exit 1

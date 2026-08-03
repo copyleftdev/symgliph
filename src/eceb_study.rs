@@ -10,6 +10,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
+use crate::{AdaptiveContextRound, AdaptiveStopReason};
+
 /// Schema identifier for a pinned public study suite.
 pub const ECEB_STUDY_SUITE_SCHEMA_V01: &str = "symgliph.eceb/study-suite-v0.1";
 /// Schema identifier for recorded retrieval observations.
@@ -80,6 +82,8 @@ pub enum StudyStrategy {
     EmbeddingCosine,
     /// Symgliph lexical seeds plus verified semantic-graph expansion.
     SymgliphCompiled,
+    /// Symgliph compiled context expanded along a deterministic sufficiency ladder.
+    SymgliphAdaptive,
 }
 
 impl StudyStrategy {
@@ -91,8 +95,22 @@ impl StudyStrategy {
             Self::LexicalBm25 => "lexical_bm25",
             Self::EmbeddingCosine => "embedding_cosine",
             Self::SymgliphCompiled => "symgliph_compiled",
+            Self::SymgliphAdaptive => "symgliph_adaptive",
         }
     }
+}
+
+/// Adaptive expansion trace attached to one study observation.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+pub struct StudyAdaptiveTrace {
+    /// Why the adaptive compiler stopped.
+    pub stop_reason: AdaptiveStopReason,
+    /// One-based selected round.
+    pub selected_round: usize,
+    /// Whether the built-in deterministic estimator passed.
+    pub estimated_sufficient: bool,
+    /// Complete token/node ladder attempted for this task.
+    pub rounds: Vec<AdaptiveContextRound>,
 }
 
 /// Provider usage attached to an optional model-localization observation.
@@ -135,6 +153,9 @@ pub struct StudyObservation {
     /// Retrieval-only provider cost in micro-US-dollars.
     #[serde(default)]
     pub retrieval_cost_microusd: u64,
+    /// Optional adaptive expansion trace for an adaptive strategy.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub adaptive_trace: Option<StudyAdaptiveTrace>,
     /// Optional model-predicted files, separate from retrieval evidence.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub predicted_paths: Vec<String>,
@@ -156,6 +177,19 @@ pub struct StudyRun {
     pub configuration: BTreeMap<String, String>,
     /// Per-task repeated observations.
     pub observations: Vec<StudyObservation>,
+}
+
+#[derive(Clone, Copy, Debug)]
+struct AdaptiveStudyPolicy {
+    min_tokens: usize,
+    max_tokens: usize,
+    token_step: usize,
+    min_nodes: usize,
+    max_nodes: usize,
+    node_step: usize,
+    min_query_term_coverage_bps: u32,
+    min_evidence: usize,
+    require_untruncated_evidence: bool,
 }
 
 /// Closed interval over a mean metric, in basis points.
@@ -336,6 +370,7 @@ fn validate_study(suite: &StudySuite, runs: &[StudyRun]) -> Vec<String> {
         if !strategies.insert(run.strategy) {
             errors.push(format!("duplicate {} run", run.strategy.as_str()));
         }
+        let adaptive_policy = adaptive_policy_for_run(run, &mut errors);
         let mut keys = BTreeSet::new();
         for observation in &run.observations {
             if observation.strategy != run.strategy {
@@ -374,12 +409,329 @@ fn validate_study(suite: &StudySuite, runs: &[StudyRun]) -> Vec<String> {
                     observation.task_id
                 ));
             }
+            match (run.strategy, &observation.adaptive_trace) {
+                (StudyStrategy::SymgliphAdaptive, Some(trace)) => {
+                    validate_adaptive_trace(
+                        observation,
+                        trace,
+                        adaptive_policy.as_ref(),
+                        &mut errors,
+                    );
+                }
+                (StudyStrategy::SymgliphAdaptive, None) => errors.push(format!(
+                    "adaptive observation {} has no expansion trace",
+                    observation.task_id
+                )),
+                (_, Some(_)) => errors.push(format!(
+                    "non-adaptive observation {} contains an adaptive trace",
+                    observation.task_id
+                )),
+                (_, None) => {}
+            }
         }
     }
     if !strategies.contains(&StudyStrategy::FullContext) {
         errors.push("a full_context run is required".to_owned());
     }
     errors
+}
+
+fn adaptive_policy_for_run(
+    run: &StudyRun,
+    errors: &mut Vec<String>,
+) -> Option<AdaptiveStudyPolicy> {
+    (run.strategy == StudyStrategy::SymgliphAdaptive)
+        .then(|| parse_adaptive_policy(&run.configuration, errors))
+        .flatten()
+}
+
+fn parse_adaptive_policy(
+    configuration: &BTreeMap<String, String>,
+    errors: &mut Vec<String>,
+) -> Option<AdaptiveStudyPolicy> {
+    let initial_errors = errors.len();
+    let min_tokens = parse_configuration(configuration, "adaptive_min_tokens", errors)?;
+    let max_tokens = parse_configuration(configuration, "budget_tokens", errors)?;
+    let token_step = parse_configuration(configuration, "adaptive_token_step", errors)?;
+    let min_nodes = parse_configuration(configuration, "adaptive_min_nodes", errors)?;
+    let max_nodes = parse_configuration(configuration, "top_k", errors)?;
+    let node_step = parse_configuration(configuration, "adaptive_node_step", errors)?;
+    let min_query_term_coverage_bps = parse_configuration(
+        configuration,
+        "adaptive_min_query_term_coverage_bps",
+        errors,
+    )?;
+    let min_evidence = parse_configuration(configuration, "adaptive_min_evidence", errors)?;
+    let require_untruncated_evidence = parse_configuration(
+        configuration,
+        "adaptive_require_untruncated_evidence",
+        errors,
+    )?;
+    if min_tokens == 0 || min_tokens > max_tokens || token_step == 0 {
+        errors.push("adaptive run has invalid token ladder configuration".to_owned());
+    }
+    if min_nodes == 0 || min_nodes > max_nodes || node_step == 0 {
+        errors.push("adaptive run has invalid node ladder configuration".to_owned());
+    }
+    if min_evidence == 0 || min_evidence > max_nodes {
+        errors.push("adaptive run has invalid minimum evidence configuration".to_owned());
+    }
+    if min_query_term_coverage_bps > 10_000 {
+        errors.push("adaptive run has invalid query-term threshold".to_owned());
+    }
+    if errors.len() != initial_errors {
+        return None;
+    }
+    Some(AdaptiveStudyPolicy {
+        min_tokens,
+        max_tokens,
+        token_step,
+        min_nodes,
+        max_nodes,
+        node_step,
+        min_query_term_coverage_bps,
+        min_evidence,
+        require_untruncated_evidence,
+    })
+}
+
+fn parse_configuration<T: std::str::FromStr>(
+    configuration: &BTreeMap<String, String>,
+    key: &str,
+    errors: &mut Vec<String>,
+) -> Option<T> {
+    let Some(value) = configuration.get(key) else {
+        errors.push(format!("adaptive run configuration is missing {key}"));
+        return None;
+    };
+    if let Ok(value) = value.parse() {
+        Some(value)
+    } else {
+        errors.push(format!("adaptive run configuration has invalid {key}"));
+        None
+    }
+}
+
+fn validate_adaptive_trace(
+    observation: &StudyObservation,
+    trace: &StudyAdaptiveTrace,
+    policy: Option<&AdaptiveStudyPolicy>,
+    errors: &mut Vec<String>,
+) {
+    let label = format!("adaptive observation {}", observation.task_id);
+    if trace.rounds.is_empty() {
+        errors.push(format!("{label} has no rounds"));
+        return;
+    }
+    if trace.selected_round != trace.rounds.len() {
+        errors.push(format!(
+            "{label} selected round {} does not equal final round {}",
+            trace.selected_round,
+            trace.rounds.len()
+        ));
+    }
+    let query_terms = &trace.rounds[0].sufficiency.query_terms;
+    for (index, round) in trace.rounds.iter().enumerate() {
+        if &round.sufficiency.query_terms != query_terms {
+            errors.push(format!(
+                "{label} round {} changed the query-term set",
+                round.round
+            ));
+        }
+        validate_adaptive_round(
+            &label,
+            index,
+            round,
+            trace.rounds.get(index + 1),
+            policy,
+            errors,
+        );
+    }
+    let final_round = trace.rounds.last().expect("checked non-empty");
+    if final_round.prompt_tokens != observation.prompt_tokens
+        || final_round.context_blake3 != observation.context_blake3
+    {
+        errors.push(format!(
+            "{label} final round does not match the recorded context"
+        ));
+    }
+    if final_round.selected_paths != observation.selected_paths {
+        errors.push(format!(
+            "{label} final paths do not match the recorded evidence"
+        ));
+    }
+    if final_round.sufficiency.estimated_sufficient != trace.estimated_sufficient {
+        errors.push(format!(
+            "{label} final sufficiency does not match its trace summary"
+        ));
+    }
+    match trace.stop_reason {
+        AdaptiveStopReason::EstimatedSufficient if !trace.estimated_sufficient => errors.push(
+            format!("{label} claims estimated sufficiency but its estimator failed"),
+        ),
+        AdaptiveStopReason::CandidateExhausted
+            if trace.estimated_sufficient || final_round.truncated =>
+        {
+            errors.push(format!("{label} has an inconsistent exhaustion stop"));
+        }
+        AdaptiveStopReason::HardLimitReached
+            if trace.estimated_sufficient || !final_round.truncated =>
+        {
+            errors.push(format!("{label} has an inconsistent hard-limit stop"));
+        }
+        _ => {}
+    }
+    if trace.stop_reason == AdaptiveStopReason::HardLimitReached
+        && policy.is_some_and(|policy| {
+            final_round.max_tokens != policy.max_tokens || final_round.max_nodes != policy.max_nodes
+        })
+    {
+        errors.push(format!(
+            "{label} claims a hard limit before reaching both configured maxima"
+        ));
+    }
+}
+
+fn validate_adaptive_round(
+    label: &str,
+    index: usize,
+    round: &AdaptiveContextRound,
+    next: Option<&AdaptiveContextRound>,
+    policy: Option<&AdaptiveStudyPolicy>,
+    errors: &mut Vec<String>,
+) {
+    if round.round != index + 1 {
+        errors.push(format!("{label} has non-sequential round numbers"));
+    }
+    if round.prompt_tokens > round.max_tokens {
+        errors.push(format!(
+            "{label} round {} exceeds its token ceiling",
+            round.round
+        ));
+    }
+    if round.new_evidence_count > round.evidence_count {
+        errors.push(format!(
+            "{label} round {} reports more new than total evidence",
+            round.round
+        ));
+    }
+    if has_duplicates(&round.selected_paths) {
+        errors.push(format!(
+            "{label} round {} selected paths are not deduplicated",
+            round.round
+        ));
+    }
+    if round.evidence_count != round.sufficiency.evidence_count {
+        errors.push(format!(
+            "{label} round {} evidence counts disagree",
+            round.round
+        ));
+    }
+    if !is_digest(&round.context_blake3) {
+        errors.push(format!(
+            "{label} round {} has an invalid context digest",
+            round.round
+        ));
+    }
+    let coverage = ratio_bps(
+        round.sufficiency.matched_query_terms.len(),
+        round.sufficiency.query_terms.len(),
+    );
+    if coverage != round.sufficiency.query_term_coverage_bps {
+        errors.push(format!(
+            "{label} round {} has inconsistent query-term coverage",
+            round.round
+        ));
+    }
+    let query_terms: BTreeSet<_> = round.sufficiency.query_terms.iter().collect();
+    let matched_terms: BTreeSet<_> = round.sufficiency.matched_query_terms.iter().collect();
+    let missing_terms: BTreeSet<_> = round.sufficiency.missing_query_terms.iter().collect();
+    if !matched_terms.is_disjoint(&missing_terms)
+        || matched_terms
+            .union(&missing_terms)
+            .copied()
+            .collect::<BTreeSet<_>>()
+            != query_terms
+    {
+        errors.push(format!(
+            "{label} round {} has an inconsistent query-term partition",
+            round.round
+        ));
+    }
+    if let Some(policy) = policy {
+        validate_adaptive_round_against_policy(label, index, round, next, policy, errors);
+    }
+    if next.is_some() && round.sufficiency.estimated_sufficient {
+        errors.push(format!(
+            "{label} continued after round {} was estimated sufficient",
+            round.round
+        ));
+    }
+    if let Some(next) = next {
+        let expands = next.max_tokens >= round.max_tokens
+            && next.max_nodes >= round.max_nodes
+            && (next.max_tokens > round.max_tokens || next.max_nodes > round.max_nodes);
+        if !expands {
+            errors.push(format!(
+                "{label} does not use a strictly expanding ladder after round {}",
+                round.round
+            ));
+        }
+    }
+}
+
+fn validate_adaptive_round_against_policy(
+    label: &str,
+    index: usize,
+    round: &AdaptiveContextRound,
+    next: Option<&AdaptiveContextRound>,
+    policy: &AdaptiveStudyPolicy,
+    errors: &mut Vec<String>,
+) {
+    if round.max_tokens > policy.max_tokens || round.max_nodes > policy.max_nodes {
+        errors.push(format!(
+            "{label} round {} exceeds its configured adaptive maxima",
+            round.round
+        ));
+    }
+    if index == 0 && (round.max_tokens < policy.min_tokens || round.max_nodes != policy.min_nodes) {
+        errors.push(format!(
+            "{label} does not start at its configured adaptive minima"
+        ));
+    }
+    if let Some(next) = next {
+        let expected_tokens = round
+            .max_tokens
+            .saturating_add(policy.token_step)
+            .min(policy.max_tokens);
+        let expected_nodes = round
+            .max_nodes
+            .saturating_add(policy.node_step)
+            .min(policy.max_nodes);
+        if next.max_tokens != expected_tokens || next.max_nodes != expected_nodes {
+            errors.push(format!(
+                "{label} round {} does not follow the configured ladder",
+                round.round
+            ));
+        }
+    }
+    let expected_sufficient = round.sufficiency.query_term_coverage_bps
+        >= policy.min_query_term_coverage_bps
+        && round.evidence_count >= policy.min_evidence
+        && (!policy.require_untruncated_evidence
+            || round.sufficiency.truncated_evidence_count == 0);
+    if round.sufficiency.estimated_sufficient != expected_sufficient {
+        errors.push(format!(
+            "{label} round {} has a sufficiency result inconsistent with its policy",
+            round.round
+        ));
+    }
+    if round.sufficiency.failures.is_empty() != expected_sufficient {
+        errors.push(format!(
+            "{label} round {} has failures inconsistent with its sufficiency result",
+            round.round
+        ));
+    }
 }
 
 fn evaluate_run(
@@ -682,6 +1034,7 @@ fn is_digest(value: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::AdaptiveSufficiency;
 
     fn task() -> StudyTask {
         StudyTask {
@@ -712,9 +1065,30 @@ mod tests {
             retrieval_ms: 1,
             retrieval_input_tokens: 0,
             retrieval_cost_microusd: 0,
+            adaptive_trace: None,
             predicted_paths: Vec::new(),
             model_usage: None,
         }
+    }
+
+    fn adaptive_configuration() -> BTreeMap<String, String> {
+        BTreeMap::from([
+            ("adaptive_min_evidence".to_owned(), "2".to_owned()),
+            ("adaptive_min_nodes".to_owned(), "2".to_owned()),
+            (
+                "adaptive_min_query_term_coverage_bps".to_owned(),
+                "10000".to_owned(),
+            ),
+            ("adaptive_min_tokens".to_owned(), "1000".to_owned()),
+            ("adaptive_node_step".to_owned(), "1".to_owned()),
+            (
+                "adaptive_require_untruncated_evidence".to_owned(),
+                "false".to_owned(),
+            ),
+            ("adaptive_token_step".to_owned(), "1000".to_owned()),
+            ("budget_tokens".to_owned(), "1000".to_owned()),
+            ("top_k".to_owned(), "2".to_owned()),
+        ])
     }
 
     #[test]
@@ -793,5 +1167,106 @@ mod tests {
         let errors = evaluate_study(&suite, &[run]).unwrap_err();
         assert!(errors.iter().any(|error| error.contains("full_context")));
         assert!(errors.iter().any(|error| error.contains("deduplicated")));
+    }
+
+    #[test]
+    fn validates_adaptive_budget_ladder_provenance() {
+        let suite = StudySuite {
+            schema: ECEB_STUDY_SUITE_SCHEMA_V01.to_owned(),
+            suite_id: "suite".to_owned(),
+            source: StudySource {
+                name: "source".to_owned(),
+                url: "https://example.test".to_owned(),
+                revision: "d".repeat(40),
+                license: "CC0-1.0".to_owned(),
+            },
+            selection_protocol: "fixed".to_owned(),
+            required_repetitions: 1,
+            tasks: vec![task()],
+        };
+        let full = StudyRun {
+            schema: ECEB_STUDY_RUN_SCHEMA_V01.to_owned(),
+            suite_id: "suite".to_owned(),
+            strategy: StudyStrategy::FullContext,
+            configuration: BTreeMap::new(),
+            observations: vec![observation(
+                StudyStrategy::FullContext,
+                &["src/a.rs", "src/b.rs"],
+            )],
+        };
+        let mut adaptive_observation =
+            observation(StudyStrategy::SymgliphAdaptive, &["src/a.rs", "src/b.rs"]);
+        adaptive_observation.adaptive_trace = Some(StudyAdaptiveTrace {
+            stop_reason: AdaptiveStopReason::EstimatedSufficient,
+            selected_round: 1,
+            estimated_sufficient: true,
+            rounds: vec![AdaptiveContextRound {
+                round: 1,
+                max_tokens: 1_000,
+                max_nodes: 2,
+                prompt_tokens: 1_000,
+                evidence_count: 2,
+                new_evidence_count: 2,
+                selected_paths: vec!["src/a.rs".to_owned(), "src/b.rs".to_owned()],
+                truncated: false,
+                context_blake3: "c".repeat(64),
+                sufficiency: AdaptiveSufficiency {
+                    query_terms: vec!["fixed".to_owned()],
+                    matched_query_terms: vec!["fixed".to_owned()],
+                    missing_query_terms: Vec::new(),
+                    query_term_coverage_bps: 10_000,
+                    evidence_count: 2,
+                    truncated_evidence_count: 0,
+                    estimated_sufficient: true,
+                    failures: Vec::new(),
+                },
+            }],
+        });
+        let adaptive = StudyRun {
+            schema: ECEB_STUDY_RUN_SCHEMA_V01.to_owned(),
+            suite_id: "suite".to_owned(),
+            strategy: StudyStrategy::SymgliphAdaptive,
+            configuration: adaptive_configuration(),
+            observations: vec![adaptive_observation],
+        };
+
+        let report = evaluate_study(&suite, &[full.clone(), adaptive.clone()]).unwrap();
+        assert!(report.passed);
+
+        let mut invalid = adaptive.clone();
+        invalid.observations[0]
+            .adaptive_trace
+            .as_mut()
+            .unwrap()
+            .selected_round = 2;
+        let errors = evaluate_study(&suite, &[full.clone(), invalid]).unwrap_err();
+        assert!(errors.iter().any(|error| error.contains("selected round")));
+
+        let mut early_hard_limit = adaptive;
+        early_hard_limit
+            .configuration
+            .insert("budget_tokens".to_owned(), "2000".to_owned());
+        early_hard_limit
+            .configuration
+            .insert("top_k".to_owned(), "3".to_owned());
+        let trace = early_hard_limit.observations[0]
+            .adaptive_trace
+            .as_mut()
+            .unwrap();
+        trace.stop_reason = AdaptiveStopReason::HardLimitReached;
+        trace.estimated_sufficient = false;
+        let round = &mut trace.rounds[0];
+        round.truncated = true;
+        round.sufficiency.matched_query_terms.clear();
+        round.sufficiency.missing_query_terms = vec!["fixed".to_owned()];
+        round.sufficiency.query_term_coverage_bps = 0;
+        round.sufficiency.estimated_sufficient = false;
+        round.sufficiency.failures = vec!["threshold not met".to_owned()];
+        let errors = evaluate_study(&suite, &[full, early_hard_limit]).unwrap_err();
+        assert!(
+            errors
+                .iter()
+                .any(|error| error.contains("before reaching both configured maxima"))
+        );
     }
 }

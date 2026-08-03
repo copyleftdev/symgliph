@@ -10,6 +10,12 @@ quality parity. Symgliph used 97.58% fewer prompt tokens on the mean paired task
 and 98.54% less localization-model spend in aggregate, while exact fix-path
 localization recall declined by 11.56 percentage points versus full context.
 
+A separate v0.2 follow-up adds the `symgliph_adaptive` arm defined by SACP-0.2.
+It records the complete budget ladder and stop reason per task under the same
+pinned suite, model, and localization profile. Its result remains separate so
+this v0.1 record stays reproducible; see the
+[adaptive study](eceb-adaptive-study.md).
+
 ## Golden result
 
 | Strategy | Mean token savings | Evidence recall (95% CI) | Fix-path recall | Retrieval cost | Localization cost |
