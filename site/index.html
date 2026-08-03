@@ -294,20 +294,22 @@
           <h2 id="evidence-title">Efficiency improved.<br>Recall did not hold.</h2>
           <p>
             Thirty pinned Multi-SWE-bench Rust tasks across ripgrep, fd, bytes,
-            and tracing. Four paired context strategies, one localization model,
-            one response per task and arm. Cold embedding overhead is included.
+            and tracing. The original four-arm study plus a separately recorded
+            adaptive follow-up used one localization model and one response per
+            task and arm. Cold embedding overhead is included where applicable.
           </p>
         </div>
 
         <table class="evidence-ledger">
-          <caption>ECEB Multi-SWE-bench Rust v0.1 results</caption>
+          <caption>ECEB Multi-SWE-bench Rust v0.1 results and adaptive v0.2 follow-up</caption>
           <thead>
             <tr class="ledger-row ledger-head">
               <th scope="col">Measure</th>
               <th scope="col">All files</th>
               <th scope="col">BM25</th>
               <th scope="col">Embedding</th>
-              <th scope="col">Symgliph</th>
+              <th scope="col">Fixed</th>
+              <th scope="col">Adaptive</th>
             </tr>
           </thead>
           <tbody>
@@ -316,28 +318,32 @@
               <td data-label="All files"><strong>0.00%</strong></td>
               <td data-label="BM25"><strong>95.82%</strong></td>
               <td data-label="Embedding"><strong>95.78%</strong></td>
-              <td data-label="Symgliph"><strong class="result">97.58%</strong></td>
+              <td data-label="Fixed"><strong>97.58%</strong></td>
+              <td data-label="Adaptive"><strong class="result">97.80%</strong></td>
             </tr>
             <tr class="ledger-row">
               <th scope="row">Gold-path coverage in context</th>
               <td data-label="All files"><strong>100.00%</strong></td>
               <td data-label="BM25"><strong>58.55%</strong></td>
               <td data-label="Embedding"><strong>56.49%</strong></td>
-              <td data-label="Symgliph"><strong>51.85%</strong></td>
+              <td data-label="Fixed"><strong>51.85%</strong></td>
+              <td data-label="Adaptive"><strong>51.85%</strong></td>
             </tr>
             <tr class="ledger-row">
               <th scope="row">Exact predicted fix-path recall</th>
               <td data-label="All files"><strong>53.32%</strong></td>
               <td data-label="BM25"><strong>46.87%</strong></td>
               <td data-label="Embedding"><strong>43.34%</strong></td>
-              <td data-label="Symgliph"><strong>41.76%</strong></td>
+              <td data-label="Fixed"><strong>41.76%</strong></td>
+              <td data-label="Adaptive"><strong class="result">45.09%</strong></td>
             </tr>
             <tr class="ledger-row">
               <th scope="row">Recorded API spend</th>
               <td data-label="All files"><strong>$4.5755</strong></td>
               <td data-label="BM25"><strong>$0.0974</strong></td>
               <td data-label="Embedding"><strong>$0.3237</strong></td>
-              <td data-label="Symgliph"><strong class="result">$0.0668</strong></td>
+              <td data-label="Fixed"><strong>$0.0668</strong></td>
+              <td data-label="Adaptive"><strong class="result">$0.0573</strong></td>
             </tr>
           </tbody>
         </table>
@@ -345,20 +351,23 @@
         <aside class="scope-note">
           <span>Claim boundary</span>
           <p>
-            In this run, Symgliph reduced mean paired prompt tokens by 97.58% and
-            recorded localization API spend by 98.54% versus the all-files
-            control. Exact fix-path recall was 11.56 percentage points lower and
-            5.11 points below lexical BM25. This demonstrates efficiency, not
-            quality parity. “Passed” means the study record is structurally
-            complete and reproducible.
+            In the adaptive follow-up, mean prompt reduction reached 97.80%
+            while exact fix-path recall was 45.09%: 3.33 percentage points above
+            fixed compilation, but 1.78 points below BM25 and 8.23 below the
+            all-files control. The threshold was calibrated on these same tasks.
+            This is an experimental efficiency result, not quality parity or an
+            estimate of generalization.
           </p>
           <div class="scope-links">
             <a
-              href="https://github.com/copyleftdev/symgliph/blob/main/docs/eceb-multiswe-study.md"
+              href="https://github.com/copyleftdev/symgliph/blob/main/docs/eceb-adaptive-study.md"
               target="_blank"
               rel="noreferrer"
             >
-              Inspect methods and raw evidence <span aria-hidden="true">↗</span>
+              Inspect the adaptive method and evidence <span aria-hidden="true">↗</span>
+            </a>
+            <a href="./spec/SACP-0.2.md">
+              Read adaptive context compilation <span aria-hidden="true">→</span>
             </a>
             <a href="./spec/ECEB-0.1.md">
               Read the efficiency benchmark <span aria-hidden="true">→</span>
@@ -401,22 +410,23 @@
           <p class="section-index">Reproduce</p>
           <h2 id="conformance-title">Run each claim through its own gate.</h2>
           <p>
-            SCGP conformance, ECEB policy checks, and the comparative study are
-            independent claims with independent commands. All three are checked
-            in and run in continuous integration.
+            SCGP conformance, ECEB policy checks, and both comparative study
+            records are independent claims with independent commands. All four
+            are checked in and run in continuous integration.
           </p>
         </div>
         <div class="command-block">
           <div class="command-head">
-            <span>Three independent gates</span>
-            <button type="button" class="copy-command" data-copy="spec/validate.sh&#10;scripts/eceb-conformance.sh&#10;scripts/eceb-study-check.sh">
+            <span>Four independent gates</span>
+            <button type="button" class="copy-command" data-copy="spec/validate.sh&#10;scripts/eceb-conformance.sh&#10;scripts/eceb-study-check.sh&#10;scripts/eceb-adaptive-study-check.sh">
               <span class="copy-default">Copy command</span>
               <span class="copy-success" aria-live="polite">Copied</span>
             </button>
           </div>
           <pre><code><span>$</span> spec/validate.sh
 <span>$</span> scripts/eceb-conformance.sh
-<span>$</span> scripts/eceb-study-check.sh</code></pre>
+<span>$</span> scripts/eceb-study-check.sh
+<span>$</span> scripts/eceb-adaptive-study-check.sh</code></pre>
           <div class="command-result"><i aria-hidden="true"></i> Independent gates checked in</div>
         </div>
       </section>

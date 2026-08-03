@@ -27,6 +27,35 @@ For request `q`, budget `B`, manifest `M`, and current source tree `X`,
 Source blocks are labelled as untrusted data. Provenance protects integrity; it
 does not make repository text safe as model instructions.
 
+## Adaptive compilation
+
+`ContextEngine::pack_adaptive` runs the ordinary verified packer across an
+ascending token and semantic-node ladder. Each round records its ceilings,
+actual prompt tokens, new evidence count, exact-context BLAKE3 digest, and a
+deterministic evidence-sufficiency estimate.
+
+The reference estimator checks query-term coverage, minimum evidence count,
+and—when requested—whether all included excerpts are complete. It stops with
+one of three explicit outcomes:
+
+- `estimated_sufficient`: the declared heuristic passed;
+- `candidate_exhausted`: all candidates fit but the heuristic failed; or
+- `hard_limit_reached`: omitted material remained at both hard ceilings.
+
+This loop reduces needless fixed-budget padding and makes expansion behavior
+auditable. It does not observe model correctness, so estimator success is not
+quality verification. The experimental contract is
+[`SACP-0.2`](../spec/adaptive-context-v0.2.md); ECEB remains the independent
+quality and noninferiority layer.
+
+```console
+cargo run -- adaptive-pack . \
+  --query "where is retry policy enforced?" \
+  --min-tokens 1000 \
+  --max-tokens 8000 \
+  --require-sufficient
+```
+
 ## Measured proof
 
 On 2026-08-01, this repository was compiled and queried with:

@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://symgliph.org/schema/adaptive-context-v1.schema.json",
+  "title": "Symgliph Adaptive Context Result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "request", "stop_reason", "selected_round", "estimated_sufficient", "rounds", "packet"],
+  "properties": {
+    "schema": {"const": "symgliph.adaptive-context/v1"},
+    "request": {"$ref": "#/$defs/request"},
+    "stop_reason": {"enum": ["estimated_sufficient", "candidate_exhausted", "hard_limit_reached"]},
+    "selected_round": {"type": "integer", "minimum": 1},
+    "estimated_sufficient": {"type": "boolean"},
+    "rounds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/round"}
+    },
+    "packet": {"$ref": "#/$defs/packet"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "terms": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["query", "min_tokens", "max_tokens", "token_step", "min_nodes", "max_nodes", "node_step", "min_query_term_coverage_bps", "min_evidence", "require_untruncated_evidence"],
+      "properties": {
+        "query": {"type": "string", "minLength": 1},
+        "min_tokens": {"type": "integer", "minimum": 1},
+        "max_tokens": {"type": "integer", "minimum": 1},
+        "token_step": {"type": "integer", "minimum": 1},
+        "min_nodes": {"type": "integer", "minimum": 1},
+        "max_nodes": {"type": "integer", "minimum": 1},
+        "node_step": {"type": "integer", "minimum": 1},
+        "min_query_term_coverage_bps": {"type": "integer", "minimum": 0, "maximum": 10000},
+        "min_evidence": {"type": "integer", "minimum": 1},
+        "require_untruncated_evidence": {"type": "boolean"}
+      }
+    },
+    "round": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["round", "max_tokens", "max_nodes", "prompt_tokens", "evidence_count", "new_evidence_count", "selected_paths", "truncated", "context_blake3", "sufficiency"],
+      "properties": {
+        "round": {"type": "integer", "minimum": 1},
+        "max_tokens": {"type": "integer", "minimum": 1},
+        "max_nodes": {"type": "integer", "minimum": 1},
+        "prompt_tokens": {"type": "integer", "minimum": 1},
+        "evidence_count": {"type": "integer", "minimum": 0},
+        "new_evidence_count": {"type": "integer", "minimum": 0},
+        "selected_paths": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "truncated": {"type": "boolean"},
+        "context_blake3": {"$ref": "#/$defs/digest"},
+        "sufficiency": {"$ref": "#/$defs/sufficiency"}
+      }
+    },
+    "sufficiency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["query_terms", "matched_query_terms", "missing_query_terms", "query_term_coverage_bps", "evidence_count", "truncated_evidence_count", "estimated_sufficient", "failures"],
+      "properties": {
+        "query_terms": {"$ref": "#/$defs/terms"},
+        "matched_query_terms": {"$ref": "#/$defs/terms"},
+        "missing_query_terms": {"$ref": "#/$defs/terms"},
+        "query_term_coverage_bps": {"type": "integer", "minimum": 0, "maximum": 10000},
+        "evidence_count": {"type": "integer", "minimum": 0},
+        "truncated_evidence_count": {"type": "integer", "minimum": 0},
+        "estimated_sufficient": {"type": "boolean"},
+        "failures": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "packet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "corpus_root", "semantic_root", "tokenizer", "query", "max_tokens", "prompt_tokens", "truncated", "evidence", "prompt"],
+      "properties": {
+        "schema": {"const": "symgliph.context/v1"},
+        "corpus_root": {"$ref": "#/$defs/digest"},
+        "semantic_root": {"$ref": "#/$defs/digest"},
+        "tokenizer": {"const": "o200k_base"},
+        "query": {"type": "string", "minLength": 1},
+        "max_tokens": {"type": "integer", "minimum": 1},
+        "prompt_tokens": {"type": "integer", "minimum": 1},
+        "truncated": {"type": "boolean"},
+        "evidence": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/evidence"}
+        },
+        "prompt": {"type": "string", "minLength": 1}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["node_id", "qualified_name", "kind", "path", "start", "end", "file_digest", "excerpt_digest", "score", "reason", "truncated"],
+      "properties": {
+        "node_id": {"$ref": "#/$defs/digest"},
+        "qualified_name": {"type": "string", "minLength": 1},
+        "kind": {"type": "string", "minLength": 1},
+        "path": {"type": "string", "minLength": 1},
+        "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 0},
+        "file_digest": {"$ref": "#/$defs/digest"},
+        "excerpt_digest": {"$ref": "#/$defs/digest"},
+        "score": {"type": "integer", "minimum": 0},
+        "reason": {"type": "string", "minLength": 1},
+        "truncated": {"type": "boolean"}
+      }
+    }
+  }
+}

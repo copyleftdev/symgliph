@@ -37,6 +37,8 @@ jobs:
         run: scripts/eceb-conformance.sh
       - name: Replay public ECEB study
         run: scripts/eceb-study-check.sh
+      - name: Replay adaptive ECEB study
+        run: scripts/eceb-adaptive-study-check.sh
       - name: Build documentation
         run: cargo doc --all-features --no-deps --locked
       - name: Package

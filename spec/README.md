@@ -6,6 +6,8 @@ This directory is the implementation-independent contract for Symgliph 0.1.
   normative draft specification.
 - [`eceb-v0.1.md`](eceb-v0.1.md) defines the quality-constrained Enterprise
   Context Efficiency Benchmark.
+- [`adaptive-context-v0.2.md`](adaptive-context-v0.2.md) defines the experimental
+  deterministic expansion and evidence-sufficiency profile.
 - [`schema/`](schema/) contains JSON Schema 2020-12 definitions for interchange
   artifacts and conformance vectors.
 - [`vectors/basic/`](vectors/basic/) is the mandatory deterministic test vector.
@@ -20,15 +22,18 @@ scripts/eceb-conformance.sh
 ```
 
 The non-normative comparative study profile has separate suite, run, and report
-schemas under [`schema/`](schema/) and a public 30-task replay gate:
+schemas under [`schema/`](schema/) and two public 30-task replay gates:
 
 ```console
 scripts/eceb-study-check.sh
+scripts/eceb-adaptive-study-check.sh
 ```
 
 See [`docs/eceb-multiswe-study.md`](../docs/eceb-multiswe-study.md) for the
-methodology and claim boundary. These artifacts extend ECEB measurement; they
-do not change the normative ECEB-0.1 protocol.
+original methodology and
+[`docs/eceb-adaptive-study.md`](../docs/eceb-adaptive-study.md) for the adaptive
+follow-up. These artifacts extend ECEB measurement; they do not change the
+normative ECEB-0.1 protocol.
 
 Run the complete local conformance gate from the repository root:
 

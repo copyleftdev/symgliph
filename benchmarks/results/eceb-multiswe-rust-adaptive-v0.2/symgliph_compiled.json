@@ -1,0 +1,859 @@
+{
+  "schema": "symgliph.eceb/study-run-v0.1",
+  "suite_id": "symgliph-eceb-multiswe-rust/v0.1",
+  "strategy": "symgliph_compiled",
+  "configuration": {
+    "budget_tokens": "8000",
+    "implementation": "0.1.0",
+    "localization_metric": "exact repository-relative fix-path precision and recall",
+    "localizer_model": "openai/gpt-4.1-mini",
+    "localizer_output_tokens": "1024",
+    "localizer_profile": "json-paths/reasoning-none/v1",
+    "localizer_reasoning": "none",
+    "retriever": "BM25 candidate paths plus Symgliph verified two-hop semantic expansion",
+    "tokenizer": "o200k_base",
+    "top_k": "16"
+  },
+  "observations": [
+    {
+      "task_id": "BurntSushi__ripgrep-1294",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "fd8bc06d528150131e1be48415f354feccdcd187f420b18f402e0d4a69a5a193",
+      "context_blake3": "f15adf9e8b8b182d36b75c88cd8d4414f108eb4e5bf4954b847d70b107430474",
+      "prompt_tokens": 4182,
+      "selected_paths": [
+        "ISSUE_TEMPLATE.md",
+        "FAQ.md",
+        "README.md",
+        "src/app.rs"
+      ],
+      "retrieval_ms": 901,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "src/app.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 4376,
+        "output_tokens": 16,
+        "cost_microusd": 1776,
+        "latency_ms": 813
+      }
+    },
+    {
+      "task_id": "BurntSushi__ripgrep-1367",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "eb21dd11d68d391cd6d76017003b97445e732400a07bf95f4a0c1ba4389a369c",
+      "context_blake3": "617db708bf66bf82ab4090f07c5aeae588d5bd60ed3093e4f17c3e1d35e4016b",
+      "prompt_tokens": 6977,
+      "selected_paths": [
+        "grep-regex/src/literal.rs",
+        "FAQ.md",
+        "grep-pcre2/src/matcher.rs",
+        "src/app.rs",
+        "grep-regex/src/util.rs",
+        "ignore/src/lib.rs"
+      ],
+      "retrieval_ms": 1029,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "grep-regex/src/literal.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 7957,
+        "output_tokens": 20,
+        "cost_microusd": 3215,
+        "latency_ms": 1028
+      }
+    },
+    {
+      "task_id": "BurntSushi__ripgrep-1642",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "7523a41014235d70857eda053119bfda9fece059276d74ef4a94962d1d563a41",
+      "context_blake3": "8385f431c3a5c563415755ff0dc7b95717f3732a6f332999c622355a46bde8db",
+      "prompt_tokens": 8000,
+      "selected_paths": [
+        "GUIDE.md",
+        "FAQ.md"
+      ],
+      "retrieval_ms": 1831,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "src/printer.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 8596,
+        "output_tokens": 17,
+        "cost_microusd": 3466,
+        "latency_ms": 913
+      }
+    },
+    {
+      "task_id": "BurntSushi__ripgrep-1980",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "f51f92652111092bdb66bc7636e6631a5c6ab6a0ed92e758d37d6bfca5d1f7bb",
+      "context_blake3": "2293ad521f07c2cb6c7b277d2c1ca055878248aceb7d60dc867ccecd41060d12",
+      "prompt_tokens": 7999,
+      "selected_paths": [
+        "FAQ.md",
+        "crates/core/app.rs",
+        "GUIDE.md",
+        "README.md"
+      ],
+      "retrieval_ms": 977,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "crates/core/app.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 8308,
+        "output_tokens": 18,
+        "cost_microusd": 3352,
+        "latency_ms": 1308
+      }
+    },
+    {
+      "task_id": "BurntSushi__ripgrep-2576",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "85d0a899c80739b90f63739cc8a5f2a0321431bf32cd47369006e39ab32eb838",
+      "context_blake3": "2ba5748227a55ae6ff2800feae39b7045e0cb632683700c7ac8b3f56710035d3",
+      "prompt_tokens": 8000,
+      "selected_paths": [
+        "README.md",
+        "GUIDE.md",
+        "ci/docker/README.md",
+        "FAQ.md"
+      ],
+      "retrieval_ms": 1933,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "crates/regex/src/lib.rs",
+        "crates/regex/src/word.rs",
+        "crates/rg/src/app.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 8592,
+        "output_tokens": 41,
+        "cost_microusd": 3502,
+        "latency_ms": 1425
+      }
+    },
+    {
+      "task_id": "BurntSushi__ripgrep-954",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "0cd8e7061381ee84376778919021cc6935ce76063575d73449f90a8968a97092",
+      "context_blake3": "1ac7a1465962c6b6410aa353aaef2dcec44ff65bf1d7bcff8c53ed4563557f3f",
+      "prompt_tokens": 5326,
+      "selected_paths": [
+        "ISSUE_TEMPLATE.md",
+        "FAQ.md",
+        "README.md",
+        "GUIDE.md"
+      ],
+      "retrieval_ms": 663,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "src/app.rs",
+        "src/cli.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 5587,
+        "output_tokens": 23,
+        "cost_microusd": 2272,
+        "latency_ms": 1119
+      }
+    },
+    {
+      "task_id": "sharkdp__fd-1079",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "1645726b041304f976d55c88fc95ef8c3ab6963fadfe0c689e588de77a6225c4",
+      "context_blake3": "5b921e89fcfbd29b049fe1f1da0ea77e5e182ec1f3839febabcf1a5c44166e99",
+      "prompt_tokens": 4417,
+      "selected_paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "src/main.rs",
+        "src/filesystem.rs"
+      ],
+      "retrieval_ms": 388,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "src/main.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 4619,
+        "output_tokens": 16,
+        "cost_microusd": 1873,
+        "latency_ms": 1014
+      }
+    },
+    {
+      "task_id": "sharkdp__fd-1121",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "a4c6feee0f1e06c352332a0d888d6c46c3f6b879d1fb3bd91bf7ef4d16277ea8",
+      "context_blake3": "35e7ba655205d602c6381a5d9c6df27c2bf24bea8a9760676e135c14a9df523c",
+      "prompt_tokens": 6304,
+      "selected_paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "CONTRIBUTING.md",
+        "src/app.rs"
+      ],
+      "retrieval_ms": 518,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "src/app.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 6638,
+        "output_tokens": 16,
+        "cost_microusd": 2681,
+        "latency_ms": 910
+      }
+    },
+    {
+      "task_id": "sharkdp__fd-1162",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "663acdafacfa62f51471eaf5b399cd680c46c33f6b0307c98eecb0716563720d",
+      "context_blake3": "1b43bf5b0c4161ddf8c59548fca3d190415d931a51e22bc821daac31d3fe5980",
+      "prompt_tokens": 3022,
+      "selected_paths": [
+        "README.md",
+        "src/cli.rs",
+        "CHANGELOG.md",
+        "doc/release-checklist.md"
+      ],
+      "retrieval_ms": 422,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "src/cli.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 3472,
+        "output_tokens": 17,
+        "cost_microusd": 1416,
+        "latency_ms": 980
+      }
+    },
+    {
+      "task_id": "sharkdp__fd-497",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "99db257917013ae6278c455ddfe52b0120e2a77c866f040af389c3c621043cbf",
+      "context_blake3": "dd3be8366f5db342eb47ecd0cb095dc96d02fed72f2ce4b3fe689afed94db3a0",
+      "prompt_tokens": 6625,
+      "selected_paths": [
+        "README.md",
+        "src/app.rs",
+        "src/internal/opts.rs",
+        "src/walk.rs"
+      ],
+      "retrieval_ms": 597,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "src/walk.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 6906,
+        "output_tokens": 17,
+        "cost_microusd": 2790,
+        "latency_ms": 2525
+      }
+    },
+    {
+      "task_id": "sharkdp__fd-555",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "868ad687a3f140016876a6917d29161153cff44532daadb3d4d82fb4994114e2",
+      "context_blake3": "4f2abb4fa40311e392b5de777f01af9b7312edc4e5bdc74d4f8ec8b6372660b6",
+      "prompt_tokens": 2903,
+      "selected_paths": [
+        "README.md",
+        "src/app.rs",
+        "CHANGELOG.md"
+      ],
+      "retrieval_ms": 432,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "src/app.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 3057,
+        "output_tokens": 16,
+        "cost_microusd": 1248,
+        "latency_ms": 939
+      }
+    },
+    {
+      "task_id": "sharkdp__fd-558",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "6cab4bf3269e56d8f5f4669fd7a2acf27f089ef4f9a39fc66ba177c72bd78b72",
+      "context_blake3": "a035680d625a341c9943f6219fe844b140e64091ed6c02bf92500dac5f43fa05",
+      "prompt_tokens": 3412,
+      "selected_paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "tests/testenv/mod.rs",
+        "src/options.rs"
+      ],
+      "retrieval_ms": 365,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "src/output.rs",
+        "src/exec.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 3535,
+        "output_tokens": 23,
+        "cost_microusd": 1451,
+        "latency_ms": 1089
+      }
+    },
+    {
+      "task_id": "sharkdp__fd-569",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "d9f7ac7cf59b0d5854702148824adab25ae20bf71aebc170287072ea2e006d9c",
+      "context_blake3": "1ee9bbfe7d152e6de95162f717be3d705ffefde0b151930c5cfb644db7b5e97d",
+      "prompt_tokens": 4026,
+      "selected_paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "tests/tests.rs",
+        "tests/testenv/mod.rs"
+      ],
+      "retrieval_ms": 267,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "src/app.rs",
+        "src/args.rs",
+        "src/walk.rs",
+        "tests/tests.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 4134,
+        "output_tokens": 36,
+        "cost_microusd": 1711,
+        "latency_ms": 2918
+      }
+    },
+    {
+      "task_id": "sharkdp__fd-590",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "5b5fcb7633f20f51909e9d766f6676ffefdf0aa07529eaff34993ace6225a564",
+      "context_blake3": "02a9bb0c81cbd20d11f5e6dfdba9c6ce2d8e39844b53d62e50a4d1b03ece63fa",
+      "prompt_tokens": 5123,
+      "selected_paths": [
+        "CHANGELOG.md",
+        "README.md",
+        "src/walk.rs"
+      ],
+      "retrieval_ms": 613,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "src/walk.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 5398,
+        "output_tokens": 17,
+        "cost_microusd": 2186,
+        "latency_ms": 1897
+      }
+    },
+    {
+      "task_id": "sharkdp__fd-658",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "f97cf791402e2cb1c54dd347ed9f42979ee7dabfc6ee379bdff81ec736c4f15d",
+      "context_blake3": "46e5e12729fbb06aa8c1ff7dd7ac2804520995bb4b932431b7906604b4e141fb",
+      "prompt_tokens": 6076,
+      "selected_paths": [
+        "README.md",
+        "CHANGELOG.md",
+        "src/main.rs",
+        "src/options.rs"
+      ],
+      "retrieval_ms": 497,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "src/main.rs",
+        "src/options.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 6188,
+        "output_tokens": 22,
+        "cost_microusd": 2510,
+        "latency_ms": 1471
+      }
+    },
+    {
+      "task_id": "sharkdp__fd-866",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "fffef08c01f41181cfab09ee590252f5cf6b1aea6101657b465a5e173f03b38e",
+      "context_blake3": "437f5694c53ff54556d1b6ee5928b9f9f0741bb31ca4b64d852d0bd9252dd6a8",
+      "prompt_tokens": 5210,
+      "selected_paths": [
+        "src/app.rs",
+        "README.md",
+        "CHANGELOG.md",
+        "src/main.rs",
+        "build.rs"
+      ],
+      "retrieval_ms": 720,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "src/app.rs",
+        "src/main.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 5372,
+        "output_tokens": 22,
+        "cost_microusd": 2184,
+        "latency_ms": 1116
+      }
+    },
+    {
+      "task_id": "sharkdp__fd-986",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "f5015e954b3daad1cba456a980c59b93dcc9b6633fb675f55bfe35844ecce6e7",
+      "context_blake3": "f84bacfd20ac7e6284e96852b5eebd9253204c405b35ee54039b53f1ddfd0544",
+      "prompt_tokens": 5500,
+      "selected_paths": [
+        "CHANGELOG.md",
+        "README.md",
+        "src/app.rs"
+      ],
+      "retrieval_ms": 945,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "src/app.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 5794,
+        "output_tokens": 16,
+        "cost_microusd": 2343,
+        "latency_ms": 849
+      }
+    },
+    {
+      "task_id": "tokio-rs__bytes-543",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "89229b5491cbdcda20a4b00c15dc1b21fd0ec445fd1aec4321d5b8821bc47bbe",
+      "context_blake3": "a400e876901e610f7ff7be66f9eaef32c92d8dcf3728832b6ad28f974f5e58d1",
+      "prompt_tokens": 2594,
+      "selected_paths": [
+        "src/bytes.rs",
+        "src/bytes_mut.rs",
+        "README.md",
+        "tests/test_bytes.rs"
+      ],
+      "retrieval_ms": 261,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "src/bytes.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 2852,
+        "output_tokens": 17,
+        "cost_microusd": 1168,
+        "latency_ms": 1004
+      }
+    },
+    {
+      "task_id": "tokio-rs__bytes-547",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "0dc73ee660c9f8f9555e0cf3b8eed3a1633a9a4fc036558fb4c5eafc7a5100b8",
+      "context_blake3": "d485a2acc6345c2aa2e4c752945178fcef338914d185d08b23c019ea08608fa1",
+      "prompt_tokens": 3804,
+      "selected_paths": [
+        "src/bytes.rs",
+        "src/bytes_mut.rs",
+        "README.md",
+        "tests/test_bytes.rs"
+      ],
+      "retrieval_ms": 285,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "src/bytes_mut.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 4062,
+        "output_tokens": 18,
+        "cost_microusd": 1654,
+        "latency_ms": 927
+      }
+    },
+    {
+      "task_id": "tokio-rs__bytes-643",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "7b4a424e1086225e303ca6dfbdce77c01a2cc5157af8c8162c449c688891f369",
+      "context_blake3": "4d681318e1fc4df49a6161046cd5d2c2d419b5c2e69bca278d0953e4e1f603e1",
+      "prompt_tokens": 2483,
+      "selected_paths": [
+        "src/bytes_mut.rs",
+        "src/bytes.rs",
+        "src/lib.rs",
+        "tests/test_bytes.rs",
+        "src/buf/buf_impl.rs"
+      ],
+      "retrieval_ms": 269,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "src/bytes.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 2669,
+        "output_tokens": 17,
+        "cost_microusd": 1095,
+        "latency_ms": 1252
+      }
+    },
+    {
+      "task_id": "tokio-rs__bytes-721",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "3130a5720890646b078f8d834ddec930c2b6701bb756fe8b9fee1d56e8ac50ea",
+      "context_blake3": "de6aefbc6af2ed69fd688a6c80fbf0ca550b3a79e28cc12f432c837598cebe9e",
+      "prompt_tokens": 3869,
+      "selected_paths": [
+        "src/bytes.rs",
+        "src/bytes_mut.rs",
+        "CHANGELOG.md",
+        "src/buf/buf_impl.rs"
+      ],
+      "retrieval_ms": 301,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "src/bytes.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 4013,
+        "output_tokens": 17,
+        "cost_microusd": 1632,
+        "latency_ms": 1013
+      }
+    },
+    {
+      "task_id": "tokio-rs__tracing-1045",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "51080a11cc09335edbdf3ca6d01a59a53131d913dd8bb8a8fa982f57ac745e1b",
+      "context_blake3": "25e70b1a1568514ffb27abe041708371498649baf3bc58da08c1d863b3711859",
+      "prompt_tokens": 3654,
+      "selected_paths": [
+        "tracing-subscriber/src/util.rs",
+        "tracing-core/src/dispatcher.rs",
+        "tracing/src/dispatcher.rs",
+        "tracing-core/src/lib.rs",
+        "tracing/src/subscriber.rs",
+        "tracing-subscriber/src/registry/extensions.rs"
+      ],
+      "retrieval_ms": 403,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "tracing-core/src/dispatcher.rs",
+        "tracing-subscriber/src/util.rs",
+        "tracing/src/subscriber.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 3824,
+        "output_tokens": 39,
+        "cost_microusd": 1592,
+        "latency_ms": 2075
+      }
+    },
+    {
+      "task_id": "tokio-rs__tracing-1236",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "7cccd0070800e5ed05fa49f1781ab13c7797ee66a22d3ccde506237643668502",
+      "context_blake3": "ecbe5cc145b79dd32e3c6215619d496c800e5e0110458b2bd19093adb073e1e1",
+      "prompt_tokens": 6467,
+      "selected_paths": [
+        "CONTRIBUTING.md",
+        "README.md",
+        "tracing-attributes/src/lib.rs",
+        "tracing-attributes/CHANGELOG.md",
+        "tracing-subscriber/src/registry/stack.rs",
+        "examples/examples/sloggish/sloggish_subscriber.rs",
+        "examples/examples/attrs-args.rs",
+        "tracing-opentelemetry/src/layer.rs"
+      ],
+      "retrieval_ms": 742,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "tracing-attributes/src/lib.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 6952,
+        "output_tokens": 20,
+        "cost_microusd": 2813,
+        "latency_ms": 1269
+      }
+    },
+    {
+      "task_id": "tokio-rs__tracing-1252",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "2eb8b0cf2817ed61fbdd47aa7618f6d7a30460cfeee848515351a22a9e9d2d61",
+      "context_blake3": "a912714882187c6d560151939197e4cca6b629f7acda1ec073f49ec62da3e870",
+      "prompt_tokens": 5955,
+      "selected_paths": [
+        "tracing/README.md",
+        "tracing/src/lib.rs",
+        "tracing/src/span.rs",
+        "CONTRIBUTING.md",
+        "tracing/src/instrument.rs"
+      ],
+      "retrieval_ms": 756,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "tracing/src/span.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 6638,
+        "output_tokens": 18,
+        "cost_microusd": 2684,
+        "latency_ms": 1343
+      }
+    },
+    {
+      "task_id": "tokio-rs__tracing-1291",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "9824d74974196c2d89e1f6b76476072da838118cdc97dd5ba4cb37704f1cb368",
+      "context_blake3": "85f0901717c6103844588c2acf198bd0a3f3165fc88119aead926ca82473951d",
+      "prompt_tokens": 6812,
+      "selected_paths": [
+        "tracing-attributes/src/lib.rs",
+        "CONTRIBUTING.md",
+        "tracing/src/lib.rs",
+        "README.md",
+        "tracing-subscriber/src/registry/stack.rs",
+        "examples/examples/sloggish/sloggish_subscriber.rs",
+        "examples/examples/attrs-args.rs",
+        "tracing-opentelemetry/src/layer.rs",
+        "tracing-journald/src/lib.rs"
+      ],
+      "retrieval_ms": 810,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "tracing-attributes/src/lib.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 7407,
+        "output_tokens": 20,
+        "cost_microusd": 2995,
+        "latency_ms": 1157
+      }
+    },
+    {
+      "task_id": "tokio-rs__tracing-1983",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "06ba56c82148d88dbaaa587719eec1eb2c3e09fbd57eea4daa763cdcaab918a2",
+      "context_blake3": "870cdc8a68fb914cc19b57d34887ea3068ef1443dd0596e4854986c6f190254e",
+      "prompt_tokens": 2950,
+      "selected_paths": [
+        "tracing-subscriber/src/filter/filter_fn.rs",
+        "CONTRIBUTING.md",
+        "tracing-subscriber/src/layer/mod.rs",
+        "tracing-subscriber/CHANGELOG.md"
+      ],
+      "retrieval_ms": 449,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "tracing-subscriber/src/filter/env_filter.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 3170,
+        "output_tokens": 22,
+        "cost_microusd": 1303,
+        "latency_ms": 1236
+      }
+    },
+    {
+      "task_id": "tokio-rs__tracing-2008",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "279eabbc35405f5cd49081e5765b0acdaf0dac0daf3384ed38245dc437bdce6e",
+      "context_blake3": "3d7c7b477866b4a06335ff4d6266cfda91690238f8bde25d9ebea12eafd9112d",
+      "prompt_tokens": 2654,
+      "selected_paths": [
+        "tracing-subscriber/src/filter/env/mod.rs",
+        "tracing-log/src/lib.rs",
+        "tracing-subscriber/src/subscribe/mod.rs",
+        "tracing-subscriber/src/filter/targets.rs"
+      ],
+      "retrieval_ms": 825,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "tracing-subscriber/src/subscribe/mod.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 3365,
+        "output_tokens": 22,
+        "cost_microusd": 1381,
+        "latency_ms": 1111
+      }
+    },
+    {
+      "task_id": "tokio-rs__tracing-2090",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "14dca41ec9cd65c3127eff85b4d9fe47b26926b03a8c8032dfc3962458c951a3",
+      "context_blake3": "efb5e5bc5760c0ec93dca54392079ce6950cea080e680a8951a93998e0b03d31",
+      "prompt_tokens": 6315,
+      "selected_paths": [
+        "tracing-attributes/src/expand.rs",
+        "CONTRIBUTING.md",
+        "README.md",
+        "tracing-attributes/tests/async_fn.rs"
+      ],
+      "retrieval_ms": 870,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "tracing-attributes/src/expand.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 6650,
+        "output_tokens": 21,
+        "cost_microusd": 2694,
+        "latency_ms": 950
+      }
+    },
+    {
+      "task_id": "tokio-rs__tracing-2335",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "cad865ecb42d1fa316a89519fad69df58a742ab220e639b9aa1c05e39f734184",
+      "context_blake3": "54bd78532f6105633f1b376de150b5c74e9aa1bf6b4e7e06f0b44c98da6382e1",
+      "prompt_tokens": 7836,
+      "selected_paths": [
+        "tracing/src/lib.rs",
+        "tracing-attributes/src/lib.rs",
+        "tracing/README.md",
+        "tracing-attributes/src/attr.rs",
+        "tracing-core/src/metadata.rs",
+        "tracing-appender/src/rolling/builder.rs",
+        "tracing-opentelemetry/src/subscriber.rs"
+      ],
+      "retrieval_ms": 828,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "tracing-attributes/src/attr.rs",
+        "tracing-attributes/src/lib.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 8109,
+        "output_tokens": 31,
+        "cost_microusd": 3293,
+        "latency_ms": 1237
+      }
+    },
+    {
+      "task_id": "tokio-rs__tracing-2883",
+      "strategy": "symgliph_compiled",
+      "repetition": 1,
+      "corpus_root": "7fea9ea5e9e8bbabeba55ad92fcac53e29664f2c3c54b47fb5857aafe06e00bf",
+      "context_blake3": "22e07a4d6fbce50c216279e95c6233f2e65139e8679ba1588129a533e577ac8d",
+      "prompt_tokens": 5648,
+      "selected_paths": [
+        "tracing/src/lib.rs",
+        "tracing/CHANGELOG.md",
+        "CONTRIBUTING.md",
+        "tracing-subscriber/src/fmt/format/json.rs",
+        "tracing-core/src/span.rs",
+        "tracing-core/src/parent.rs",
+        "tracing-core/src/event.rs"
+      ],
+      "retrieval_ms": 888,
+      "retrieval_input_tokens": 0,
+      "retrieval_cost_microusd": 0,
+      "predicted_paths": [
+        "tracing/src/macros.rs",
+        "tracing/tests/macros.rs"
+      ],
+      "model_usage": {
+        "model": "openai/gpt-4.1-mini",
+        "input_tokens": 6254,
+        "output_tokens": 28,
+        "cost_microusd": 2546,
+        "latency_ms": 1109
+      }
+    }
+  ]
+}

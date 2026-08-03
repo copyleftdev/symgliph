@@ -21,7 +21,7 @@
   },
   "$defs": {
     "strategy": {
-      "enum": ["full_context", "lexical_bm25", "embedding_cosine", "symgliph_compiled"]
+      "enum": ["full_context", "lexical_bm25", "embedding_cosine", "symgliph_compiled", "symgliph_adaptive"]
     },
     "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "paths": {
@@ -56,8 +56,56 @@
         "retrieval_ms": {"type": "integer", "minimum": 0},
         "retrieval_input_tokens": {"type": "integer", "minimum": 0},
         "retrieval_cost_microusd": {"type": "integer", "minimum": 0},
+        "adaptive_trace": {"$ref": "#/$defs/adaptive_trace"},
         "predicted_paths": {"$ref": "#/$defs/paths"},
         "model_usage": {"$ref": "#/$defs/usage"}
+      }
+    },
+    "adaptive_trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stop_reason", "selected_round", "estimated_sufficient", "rounds"],
+      "properties": {
+        "stop_reason": {"enum": ["estimated_sufficient", "candidate_exhausted", "hard_limit_reached"]},
+        "selected_round": {"type": "integer", "minimum": 1},
+        "estimated_sufficient": {"type": "boolean"},
+        "rounds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/adaptive_round"}
+        }
+      }
+    },
+    "adaptive_round": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["round", "max_tokens", "max_nodes", "prompt_tokens", "evidence_count", "new_evidence_count", "selected_paths", "truncated", "context_blake3", "sufficiency"],
+      "properties": {
+        "round": {"type": "integer", "minimum": 1},
+        "max_tokens": {"type": "integer", "minimum": 1},
+        "max_nodes": {"type": "integer", "minimum": 1},
+        "prompt_tokens": {"type": "integer", "minimum": 1},
+        "evidence_count": {"type": "integer", "minimum": 0},
+        "new_evidence_count": {"type": "integer", "minimum": 0},
+        "selected_paths": {"$ref": "#/$defs/paths"},
+        "truncated": {"type": "boolean"},
+        "context_blake3": {"$ref": "#/$defs/digest"},
+        "sufficiency": {"$ref": "#/$defs/sufficiency"}
+      }
+    },
+    "sufficiency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["query_terms", "matched_query_terms", "missing_query_terms", "query_term_coverage_bps", "evidence_count", "truncated_evidence_count", "estimated_sufficient", "failures"],
+      "properties": {
+        "query_terms": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "matched_query_terms": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "missing_query_terms": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "query_term_coverage_bps": {"type": "integer", "minimum": 0, "maximum": 10000},
+        "evidence_count": {"type": "integer", "minimum": 0},
+        "truncated_evidence_count": {"type": "integer", "minimum": 0},
+        "estimated_sufficient": {"type": "boolean"},
+        "failures": {"type": "array", "items": {"type": "string", "minLength": 1}}
       }
     }
   }

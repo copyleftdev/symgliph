@@ -9,8 +9,8 @@ use std::{
 
 use clap::{Parser, Subcommand};
 use symgliph::{
-    ContextEngine, ContextRequest, CorpusBuilder, CorpusManifest, EcebBenchmark, EcebRun,
-    GlyphRenderer, evaluate_eceb, serve_jsonl, verify,
+    AdaptiveContextRequest, ContextEngine, ContextRequest, CorpusBuilder, CorpusManifest,
+    EcebBenchmark, EcebRun, GlyphRenderer, evaluate_eceb, serve_jsonl, verify,
 };
 
 #[derive(Debug, Parser)]
@@ -95,6 +95,48 @@ enum Command {
         #[arg(long, default_value_t = 12)]
         max_nodes: usize,
     },
+    /// Expand verified context along a deterministic budget ladder.
+    AdaptivePack {
+        /// Corpus directory containing `.symglyph/manifest.json`.
+        #[arg(default_value = ".")]
+        root: PathBuf,
+        /// Manifest to use. Defaults to `<root>/.symglyph/manifest.symglyph`.
+        #[arg(short, long)]
+        manifest: Option<PathBuf>,
+        /// Natural-language or symbol-oriented retrieval query.
+        #[arg(short, long)]
+        query: String,
+        /// First `o200k_base` token ceiling attempted.
+        #[arg(long, default_value_t = 1_000)]
+        min_tokens: usize,
+        /// Hard `o200k_base` token ceiling across all rounds.
+        #[arg(long, default_value_t = 8_000)]
+        max_tokens: usize,
+        /// Token-ceiling increase between rounds.
+        #[arg(long, default_value_t = 1_000)]
+        token_step: usize,
+        /// First semantic-node ceiling attempted.
+        #[arg(long, default_value_t = 4)]
+        min_nodes: usize,
+        /// Hard semantic-node ceiling across all rounds.
+        #[arg(long, default_value_t = 16)]
+        max_nodes: usize,
+        /// Semantic-node increase between rounds.
+        #[arg(long, default_value_t = 4)]
+        node_step: usize,
+        /// Required query-term coverage in basis points.
+        #[arg(long, default_value_t = 5_000)]
+        min_query_term_coverage_bps: u32,
+        /// Required number of independently addressable evidence excerpts.
+        #[arg(long, default_value_t = 2)]
+        min_evidence: usize,
+        /// Require every included evidence excerpt to be complete.
+        #[arg(long)]
+        require_untruncated_evidence: bool,
+        /// Exit with status 2 unless the deterministic sufficiency estimator passes.
+        #[arg(long)]
+        require_sufficient: bool,
+    },
     /// Prove token savings against a deterministic full-corpus baseline.
     ProveContext {
         /// Corpus directory containing `.symglyph/manifest.json`.
@@ -177,6 +219,37 @@ fn run(cli: Cli) -> Result<ExitCode, Box<dyn std::error::Error>> {
             max_tokens,
             max_nodes,
         } => pack(&root, manifest, query, max_tokens, max_nodes),
+        Command::AdaptivePack {
+            root,
+            manifest,
+            query,
+            min_tokens,
+            max_tokens,
+            token_step,
+            min_nodes,
+            max_nodes,
+            node_step,
+            min_query_term_coverage_bps,
+            min_evidence,
+            require_untruncated_evidence,
+            require_sufficient,
+        } => adaptive_pack(
+            &root,
+            manifest,
+            &AdaptiveContextRequest {
+                query,
+                min_tokens,
+                max_tokens,
+                token_step,
+                min_nodes,
+                max_nodes,
+                node_step,
+                min_query_term_coverage_bps,
+                min_evidence,
+                require_untruncated_evidence,
+            },
+            require_sufficient,
+        ),
         Command::ProveContext {
             root,
             manifest,
@@ -301,6 +374,28 @@ fn pack(
     })?;
     println!("{}", serde_json::to_string_pretty(&packet)?);
     Ok(ExitCode::SUCCESS)
+}
+
+fn adaptive_pack(
+    root: &Path,
+    manifest: Option<PathBuf>,
+    request: &AdaptiveContextRequest,
+    require_sufficient: bool,
+) -> CliResult {
+    let engine = context_engine(root, manifest)?;
+    let result = engine.pack_adaptive(request)?;
+    let passed = result.estimated_sufficient;
+    println!("{}", serde_json::to_string_pretty(&result)?);
+    if require_sufficient && !passed {
+        eprintln!(
+            "adaptive context estimate failed after {} rounds: {:?}",
+            result.rounds.len(),
+            result.stop_reason
+        );
+        Ok(ExitCode::from(2))
+    } else {
+        Ok(ExitCode::SUCCESS)
+    }
 }
 
 fn prove_context(

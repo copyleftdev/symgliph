@@ -30,6 +30,7 @@ jobs:
           cp -a site/. _site/
           cp spec/symgliph-context-glyph-v0.1.md _site/spec/SCGP-0.1.md
           cp spec/eceb-v0.1.md _site/spec/ECEB-0.1.md
+          cp spec/adaptive-context-v0.2.md _site/spec/SACP-0.2.md
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
